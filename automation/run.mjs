@@ -9,6 +9,7 @@ import {
   S3Client, ListObjectsV2Command, GetObjectCommand, PutObjectCommand, DeleteObjectsCommand, HeadObjectCommand,
 } from '@aws-sdk/client-s3';
 import { parseApkBundle, detectCategory } from './apk_meta.mjs';
+import gplay from 'google-play-scraper';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CATEGORIES = ['Games', 'Tools', 'Entertainment', 'Widgets'];
@@ -142,6 +143,32 @@ function uniqueId(base, apps) {
   let id = base; let n = 2;
   while (apps.some(a => a.id === id)) { id = base + '-' + n; n++; }
   return id;
+}
+
+function htmlToText(s) {
+  return String(s || '')
+    .replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n\n').replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/** Fetches public store listing data (icon, screenshots, banner, description, Android version) from Google Play. */
+async function fetchPlayMeta(packageName) {
+  try {
+    const a = await gplay.app({ appId: packageName, lang: 'en', country: 'us' });
+    if (!a) return null;
+    return {
+      title: String(a.title || '').trim(),
+      description: htmlToText(a.description || a.summary || ''),
+      icon: String(a.icon || '').trim(),
+      screenshots: (Array.isArray(a.screenshots) ? a.screenshots : []).map(s => String(s).trim()).filter(Boolean),
+      banner: String(a.headerImage || '').trim(),
+      androidVersion: String(a.androidVersionText || a.androidVersion || '').trim(),
+    };
+  } catch (e) {
+    log('  Play Store lookup failed: ' + e.message);
+    return null;
+  }
 }
 
 async function callGemini(prompt, model, key) {
@@ -340,6 +367,39 @@ async function main() {
         ? Number(sidecar.versionCode) : (Number(meta.versionCode) || 0);
       const minSdk = Number(sidecar.minSdk ?? sidecar.minAndroid ?? sidecar.supportedAndroid ?? meta.minSdk ?? 0) || 0;
 
+      // Auto-fetch public store listing (icon, screenshots, banner, description, Android version) from Google Play.
+      const play = packageName ? await fetchPlayMeta(packageName) : null;
+      if (play) {
+        log('  Play Store: ' + play.title + ' · ' + play.screenshots.length + ' screenshots' + (play.banner ? ' · banner' : ''));
+        if (!String(sidecar.icon || '').trim() && !sidecar.banner && play.icon) sidecar.icon = play.icon;
+        if (!String(sidecar.banner || '').trim() && play.banner) sidecar.banner = play.banner;
+        const existingShots = Array.isArray(sidecar.screenshots) ? sidecar.screenshots : (typeof sidecar.screenshots === 'string' ? sidecar.screenshots.split(/[\r\n,]+/) : []);
+        if (!existingShots.length && play.screenshots.length) sidecar.screenshots = play.screenshots.slice(0, 8);
+        if (!String(sidecar.description || '').trim() && play.description) sidecar.description = play.description;
+        if (!minSdk && play.androidVersion) {
+          const m = play.androidVersion.match(/(\d+(?:\.\d+)?)/);
+          if (m) { /* keep numeric minSdk from APK; Play gives version name only */ }
+        }
+      }
+
+      // Derive mod features from the file name when none are provided (best-effort).
+      if (!(Array.isArray(sidecar.modFeatures) && sidecar.modFeatures.length) &&
+          !(typeof sidecar.modFeatures === 'string' && sidecar.modFeatures.trim())) {
+        const lower = (apkKey + ' ' + name).toLowerCase();
+        const derived = [];
+        if (/mod\s*menu/.test(lower)) derived.push('Mod Menu');
+        if (/unlimited\s*(money|coins|cash|gems|gold)/.test(lower)) derived.push('Unlimited Money');
+        if (/unlimited\s*(ammo|bullets|health|hp)/.test(lower)) derived.push('Unlimited Ammo');
+        if (/unlock(ed)?\s*(all|vehicles|cars|levels|skins)/.test(lower)) derived.push('Unlocked All');
+        if (/no\s*ads/.test(lower)) derived.push('No Ads');
+        if (/god\s*mode/.test(lower)) derived.push('God Mode');
+        if (/premium/.test(lower)) derived.push('Premium Unlocked');
+        if (derived.length) sidecar.modFeatures = derived;
+        else if (/mod/i.test(lower)) sidecar.modFeatures = ['Modded'];
+      }
+
+      // Default changelog/description if still empty (after AI attempt below).
+
       // Optional AI auto-fill for missing text fields (needs GEMINI_API_KEY or OPENROUTER_API_KEY secret).
       const needDesc = !String(sidecar.description || '').trim();
       const needFeatures = !(Array.isArray(sidecar.modFeatures) && sidecar.modFeatures.length) &&
@@ -449,6 +509,9 @@ async function main() {
         screenshots.push(publicUrl(cfg.publicBaseUrl, shotKey));
         shotNo++;
       }
+
+      if (!String(sidecar.description || '').trim()) sidecar.description = name + ' modded build v' + version + '.';
+      if (!String(sidecar.changelog || sidecar.releaseNotes || '').trim()) sidecar.changelog = 'Modded build v' + version + '.';
 
       const modFeatures = Array.isArray(sidecar.modFeatures) ? sidecar.modFeatures.map(s => String(s).trim()).filter(Boolean)
         : (typeof sidecar.modFeatures === 'string' ? sidecar.modFeatures.split(',').map(s => s.trim()).filter(Boolean) : []);
