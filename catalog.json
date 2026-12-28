@@ -2,7 +2,7 @@
   "apps": [
     {
       "id": "hill-climb-racing",
-      "name": "Hill Climb Racing",
+      "name": "Hill Climb Racing Mod",
       "packageName": "com.fingersoft.hillclimb",
       "version": "1.75.1",
       "versionCode": 1036,
@@ -10,15 +10,23 @@
       "size": "113.1 MB",
       "category": "Games",
       "iconUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/icons/hill-climb-racing.png",
-      "bannerUrl": "",
+      "bannerUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/icons/hill-climb-racing.png",
       "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/apks/hill-climb-racing.apk",
       "sourceBadge": "Modded Build",
-      "modFeatures": [],
-      "changelog": "",
-      "updatedAt": "2026-12-28T19:35:34.216Z",
-      "description": "",
+      "modFeatures": [
+        "Mod Menu",
+        "Unlimited Money",
+        "Unlocked Vehicles",
+        "No Ads"
+      ],
+      "changelog": "Modded build v1.75.1 with mod menu, unlimited money and all vehicles unlocked.",
+      "updatedAt": "2026-12-28T19:39:09.615Z",
+      "description": "Hill Climb Racing modded build with mod menu, unlimited money, unlocked vehicles and no ads.",
       "author": "Aryan Raut",
-      "screenshots": [],
+      "screenshots": [
+        "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/icons/hill-climb-racing.png",
+        "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/icons/hill-climb-racing.png"
+      ],
       "platform": "Android"
     },
     {
