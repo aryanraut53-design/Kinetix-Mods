@@ -2,7 +2,7 @@
   "apps": [
     {
       "id": "earn-to-die-mod-menu",
-      "name": "Earn To Die MOD MENU",
+      "name": "Earn To Die 2 MOD MENU",
       "packageName": "com.notdoppler.earntodie2",
       "version": "1.5.6",
       "versionCode": 1005006,
@@ -11,7 +11,7 @@
       "iconUrl": "https://www.apkmirror.com/wp-content/themes/APKMirror/ap_resize/ap_resize.php?src=https%3A%2F%2Fdownloadr2.apkmirror.com%2Fwp-content%2Fuploads%2F2025%2F07%2F70%2F688c00f73ccfb_com.notdoppler.earntodie2.png&w=192&h=192&q=100",
       "bannerUrl": "",
       "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/EarnToDie2_Modded_by_AryanRaut.apk",
-      "sourceBadge": "Official Build",
+      "sourceBadge": "Modded Build",
       "modFeatures": [
         "Mod Menu",
         "All Vehicles Unlocked",
@@ -21,7 +21,7 @@
         "God Mode"
       ],
       "changelog": "",
-      "updatedAt": "2026-12-28T18:02:56.022Z",
+      "updatedAt": "2026-12-28T18:06:03.783Z",
       "description": "",
       "author": "Aryan Raut",
       "screenshots": [
