@@ -16,6 +16,11 @@ const MAX_APK_MB = Number(process.env.MAX_APK_MB || 250);
 const DRY_RUN = /^(1|true|yes)$/i.test(process.env.DRY_RUN || '');
 const INGEST_URL = (process.env.INGEST_URL || '').trim();
 const SIDECAR_URL = (process.env.SIDECAR_URL || '').trim();
+const AI_PROVIDER = (process.env.AI_PROVIDER || 'gemini').toLowerCase();
+const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
+const OPENROUTER_API_KEY = (process.env.OPENROUTER_API_KEY || '').trim();
+const GEMINI_MODEL = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+const OPENROUTER_MODEL = (process.env.OPENROUTER_MODEL || 'nvidia/nemotron-3.5-lightning:free').trim();
 const logLines = [];
 function log(msg) { const line = String(msg); logLines.push(line); console.log(line); }
 function writeSummary() {
@@ -137,6 +142,35 @@ function uniqueId(base, apps) {
   let id = base; let n = 2;
   while (apps.some(a => a.id === id)) { id = base + '-' + n; n++; }
   return id;
+}
+
+async function callGemini(prompt, model, key) {
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+  if (!res.ok) throw new Error('Gemini HTTP ' + res.status + ': ' + (await res.text()).slice(0, 200));
+  const j = await res.json();
+  const text = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0] && j.candidates[0].content.parts[0].text;
+  if (!text) throw new Error('Gemini returned no text');
+  return text;
+}
+async function callOpenRouter(prompt, model, key) {
+  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST', headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }] }),
+  });
+  if (!res.ok) throw new Error('OpenRouter HTTP ' + res.status + ': ' + (await res.text()).slice(0, 200));
+  const j = await res.json();
+  const text = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+  if (!text) throw new Error('OpenRouter returned no text');
+  return text;
+}
+function parseAiJson(text) {
+  let t = String(text || '').trim();
+  t = t.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+  const start = t.indexOf('{');
+  const end = t.lastIndexOf('}');
+  if (start >= 0 && end > start) t = t.slice(start, end + 1);
+  try { return JSON.parse(t); } catch (_) { throw new Error('AI reply was not valid JSON.'); }
 }
 
 async function main() {
@@ -305,6 +339,39 @@ async function main() {
       const versionCode = Number.isFinite(Number(sidecar.versionCode)) && Number(sidecar.versionCode) > 0
         ? Number(sidecar.versionCode) : (Number(meta.versionCode) || 0);
       const minSdk = Number(sidecar.minSdk ?? sidecar.minAndroid ?? sidecar.supportedAndroid ?? meta.minSdk ?? 0) || 0;
+
+      // Optional AI auto-fill for missing text fields (needs GEMINI_API_KEY or OPENROUTER_API_KEY secret).
+      const needDesc = !String(sidecar.description || '').trim();
+      const needFeatures = !(Array.isArray(sidecar.modFeatures) && sidecar.modFeatures.length) &&
+        !(typeof sidecar.modFeatures === 'string' && sidecar.modFeatures.trim());
+      const needChangelog = !String(sidecar.changelog || sidecar.releaseNotes || '').trim();
+      const hasKey = (AI_PROVIDER === 'openrouter' && OPENROUTER_API_KEY) ||
+        (AI_PROVIDER !== 'openrouter' && GEMINI_API_KEY);
+      if ((needDesc || needFeatures || needChangelog) && hasKey) {
+        try {
+          const prompt = 'You are filling metadata for an Android app release in a mod store.\n' +
+            'App name: ' + name + '\nPackage: ' + packageName + '\nVersion: ' + version + '\n' +
+            'Category: ' + category + '\nMin Android API level: ' + minSdk + '\n\n' +
+            'Return ONLY a JSON object with these fields (no markdown, no extra text):\n' +
+            '{"description": "1-2 sentences about the app", ' +
+            '"modFeatures": ["3-6 short mod feature strings"], ' +
+            '"changelog": "short release notes"}';
+          const text = AI_PROVIDER === 'openrouter'
+            ? await callOpenRouter(prompt, OPENROUTER_MODEL, OPENROUTER_API_KEY)
+            : await callGemini(prompt, GEMINI_MODEL, GEMINI_API_KEY);
+          const parsed = parseAiJson(text);
+          if (needDesc && parsed.description) sidecar.description = String(parsed.description).trim();
+          if (needFeatures && (Array.isArray(parsed.modFeatures) || Array.isArray(parsed.features))) {
+            sidecar.modFeatures = (parsed.modFeatures || parsed.features).map(s => String(s).trim()).filter(Boolean);
+          }
+          if (needChangelog && (parsed.changelog || parsed.releaseNotes || parsed.notes)) {
+            sidecar.changelog = String(parsed.changelog || parsed.releaseNotes || parsed.notes).trim();
+          }
+          log('  AI auto-filled: ' + [needDesc && 'description', needFeatures && 'modFeatures', needChangelog && 'changelog'].filter(Boolean).join(', '));
+        } catch (e) {
+          log('  AI auto-fill skipped: ' + e.message);
+        }
+      }
       const category = CATEGORIES.includes(sidecar.category) ? sidecar.category : detected.category;
       const now = new Date().toISOString();
 
