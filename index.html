@@ -1031,7 +1031,7 @@ function renderApkState(note) {
     const pkg = p.meta && p.meta.packageName ? '<span class="font-mono">' + esc(p.meta.packageName) + '</span> · ' : '';
     box.innerHTML = '<div class="flex items-center gap-3">' + img +
       '<div class="min-w-0 flex-1"><p class="truncate text-sm font-bold text-ink">' + esc(p.file.name) + '</p>' +
-      '<p class="truncate text-[11px] text-slate">' + (note ? esc(note) : pkg + esc(formatBytes(p.file.size) || '') + ' · ' + (p.iconBytes ? 'app icon found' : 'no app icon found') + ' · uploads when you save') + '</p></div>' +
+      '<p class="truncate text-[11px] text-slate">' + (note ? esc(note) : pkg + esc(formatBytes(p.file.size) || '') + ' · ' + (p.iconBytes ? 'app icon found' : 'no app icon found') + ' · category: ' + esc(p.category || '') + ' · uploads when you save') + '</p></div>' +
       '<button type="button" onclick="clearPendingApk()" class="shrink-0 rounded-lg border border-cherry/20 bg-white px-2.5 py-1.5 text-xs font-bold text-cherry hover:bg-cherry-blush">Remove</button></div>';
     return;
   }
@@ -1054,19 +1054,36 @@ async function handleFormApk(file) {
     const bundle = await parseApkBundle(bytes);
     const meta = bundle.meta || {};
     clearPendingApk();
+    const detected = detectCategory(meta, file.name, bundle.gameEngine);
     const iconPreview = bundle.icon ? URL.createObjectURL(new Blob([bundle.icon.bytes], { type: 'image/' + bundle.icon.ext })) : '';
-    state.pendingApk = { file: file, bytes: bytes, meta: meta, iconBytes: bundle.icon ? bundle.icon.bytes : null, iconExt: bundle.icon ? bundle.icon.ext : '', iconPreview: iconPreview };
+    state.pendingApk = { file: file, bytes: bytes, meta: meta, iconBytes: bundle.icon ? bundle.icon.bytes : null, iconExt: bundle.icon ? bundle.icon.ext : '', iconPreview: iconPreview, category: detected.category };
     if (meta.label) $('f-name').value = meta.label;
     if (meta.packageName) $('f-package').value = meta.packageName;
     if (meta.versionName) $('f-version').value = meta.versionName;
+    else {
+      const vm = file.name.match(/v?(\d+(?:[._]\d+)+)/i);
+      if (vm) $('f-version').value = vm[1].replace(/_/g, '.');
+    }
     if (meta.versionCode) $('f-versionCode').value = String(meta.versionCode);
     $('f-size').value = formatBytes(file.size);
     if (!$('f-name').value.trim()) {
       const base = file.name.replace(/\.apk$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
       if (base) $('f-name').value = base;
     }
+    $('f-category').value = detected.category;
     renderApkState();
-    toast('APK read: ' + (meta.packageName || file.name) + '. Check the fields, then Save Release.', 'ok');
+    toast('APK read: version, size and category (' + detected.category + ') filled automatically.', 'ok');
+    if (detected.weak) {
+      const pendingRef = state.pendingApk;
+      refineCategoryWithAi($('f-name').value.trim(), $('f-package').value.trim(), file.name).then(cat => {
+        if (!cat || state.pendingApk !== pendingRef) return;
+        if ($('f-category').value !== detected.category) return;
+        $('f-category').value = cat;
+        pendingRef.category = cat;
+        renderApkState();
+        toast('Category refined to ' + cat + ' by AI.', 'ok');
+      });
+    }
   } catch (e) {
     clearPendingApk();
     renderApkState('Could not read that APK: ' + e.message);
@@ -1112,7 +1129,7 @@ function parseAxml(buf) {
   let off = 0;
   let strings = [];
   let resIds = [];
-  const result = { packageName: '', versionName: '', versionCode: 0, label: '', labelResId: 0, iconResId: 0, roundIconResId: 0, anyIconResId: 0 };
+  const result = { packageName: '', versionName: '', versionNameResId: 0, versionCode: 0, label: '', labelResId: 0, iconResId: 0, roundIconResId: 0, anyIconResId: 0, appCategory: -1 };
   let manifestSeen = false;
   while (off + 8 <= buf.length) {
     const type = u16(off);
@@ -1155,10 +1172,16 @@ function parseAxml(buf) {
         manifestSeen = true;
         const pkg = attrs['package'];
         if (pkg && pkg.strVal) result.packageName = pkg.strVal;
+        let major = 0;
         Object.values(attrs).forEach(at => {
           if (at.resId === 0x0101021b || at.name === 'versionCode') result.versionCode = at.intVal || result.versionCode;
-          if (at.resId === 0x0101021c || at.name === 'versionName') result.versionName = at.strVal || result.versionName;
+          if (at.resId === 0x01010576 || at.name === 'versionCodeMajor') major = at.intVal || 0;
+          if (at.resId === 0x0101021c || at.name === 'versionName') {
+            if (at.strVal) result.versionName = at.strVal;
+            else if (at.dataType === 0x01 && at.data && !result.versionNameResId) result.versionNameResId = at.data >>> 0;
+          }
         });
+        if (major > 0) result.versionCode = major * 4294967296 + (result.versionCode || 0);
       } else if (elName === 'application') {
         Object.values(attrs).forEach(at => {
           if (at.resId === 0x01010001 || at.name === 'label') {
@@ -1167,6 +1190,7 @@ function parseAxml(buf) {
           }
           if ((at.resId === 0x01010002 || at.name === 'icon') && at.dataType === 0x01 && at.data && !result.iconResId) result.iconResId = at.data >>> 0;
           if ((at.resId === 0x0101052c || at.name === 'roundIcon') && at.dataType === 0x01 && at.data && !result.roundIconResId) result.roundIconResId = at.data >>> 0;
+          if (at.name === 'appCategory' && (at.dataType === 0x10 || at.dataType === 0x11)) result.appCategory = at.intVal;
         });
       }
     }
@@ -1351,9 +1375,11 @@ function pickApkIconEntry(zip) {
 async function parseApkBundle(bytes) {
   const meta = await parseApkBytes(bytes);
   let icon = null;
+  let gameEngine = false;
   try {
     if (typeof JSZip === 'undefined') throw new Error('ZIP reader unavailable');
     const zip = await JSZip.loadAsync(bytes);
+    try { gameEngine = Object.keys(zip.files).some(n => /libunity\.so|libil2cpp\.so|libUE4\.so|libcocos2d|libgodot|assets\/bin\/Data\//i.test(n)); } catch (_) {}
     let arsc = null;
     try {
       const resEntry = zip.file('resources.arsc');
@@ -1362,6 +1388,10 @@ async function parseApkBundle(bytes) {
     if (arsc && !meta.label && meta.labelResId) {
       const v = resolveArscString(arsc, meta.labelResId, 0);
       if (v) meta.label = v;
+    }
+    if (arsc && !meta.versionName && meta.versionNameResId) {
+      const v = resolveArscString(arsc, meta.versionNameResId, 0);
+      if (v) meta.versionName = v;
     }
     const iconId = meta.iconResId || meta.roundIconResId || meta.anyIconResId || 0;
     if (arsc && iconId) icon = await resolveApkIcon(zip, arsc, iconId);
@@ -1373,7 +1403,59 @@ async function parseApkBundle(bytes) {
       }
     }
   } catch (_) { /* icon stays empty */ }
-  return { meta: meta, icon: icon };
+  return { meta: meta, icon: icon, gameEngine: gameEngine };
+}
+const CATEGORY_KEYWORDS = {
+  Games: ['game', 'games', 'gaming', 'pubg', 'bgmi', 'free fire', 'freefire', 'minecraft', 'gta', 'clash', 'subway surf', 'candy crush', 'racing', 'football', 'cricket', 'fifa', 'efootball', 'nfs', 'need for speed', 'zombie', 'pokemon', 'roblox', 'brawl', 'stardew', 'terraria', 'asphalt', 'mortal kombat', 'tekken', 'dragon ball', 'rpg', 'mmo', 'arcade', 'puzzle', 'solitaire', 'chess', 'ludo', 'casino', 'slot', 'tower defense', 'battle royale', 'survival', 'horror', 'fps', 'sniper', 'shooter', 'among us', 'call of duty', 'simulator', 'tycoon', 'idle', 'sudoku', 'board game', 'sandbox', 'earn to die', 'earntodie', 'temple run', 'hill climb', 'angry birds', 'fruit ninja', 'geometry dash', 'dream league', 'mobile legends', 'granny', 'mario', 'sonic', 'ben 10', 'supercell', 'gameloft', 'rovio', 'mojang', 'rockstargames', 'miniclip', 'outfit7'],
+  Entertainment: ['music', 'spotify', 'video', 'movie', 'movies', 'netflix', 'youtube', 'prime video', 'hotstar', 'anime', 'manga', 'comic', 'tv', 'live tv', 'stream', 'streaming', 'podcast', 'radio', 'photo', 'camera', 'selfie', 'wallpaper', 'ringtone', 'shorts', 'reels', 'tiktok', 'instagram', 'facebook', 'snapchat', 'twitter', 'reddit', 'discord', 'whatsapp', 'telegram', 'messenger', 'chat', 'social', 'dating', 'karaoke', 'lyrics', 'saavn', 'gaana', 'wynk', 'mx player', 'vlc', 'cartoon', 'story', 'novel', 'ebook', 'audiobook'],
+  Tools: ['vpn', 'file manager', 'cleaner', 'clean', 'booster', 'scanner', 'editor', 'converter', 'downloader', 'browser', 'keyboard', 'launcher', 'gallery', 'calendar', 'calculator', 'notes', 'recorder', 'screen recorder', 'root', 'magisk', 'terminal', 'adb', 'shizuku', 'battery', 'wifi', 'network', 'proxy', 'dns', 'torrent', 'zip', 'rar', 'pdf', 'translator', 'translate', 'clock', 'weather', 'flashlight', 'compass', 'assistant', 'utility', 'xposed', 'lucky patcher', 'uninstaller', 'backup', 'antivirus', 'security', 'password', 'vault', 'gps', 'speed test', 'file', 'manager'],
+};
+/** Guesses the release category from the APK: android:appCategory, a game engine inside the APK, then name/package keywords. */
+function detectCategory(meta, fileName, gameEngine) {
+  const m = meta || {};
+  const byAppCategory = { 0: 'Games', 1: 'Entertainment', 2: 'Entertainment', 3: 'Entertainment', 4: 'Entertainment', 5: 'Entertainment', 6: 'Tools', 7: 'Tools', 8: 'Tools' };
+  if (Number.isInteger(m.appCategory) && m.appCategory >= 0 && byAppCategory[m.appCategory]) {
+    return { category: byAppCategory[m.appCategory], reason: 'from the APK category tag', weak: false };
+  }
+  const label = (m.label || '').toLowerCase();
+  const pkg = (m.packageName || '').toLowerCase();
+  const file = (fileName || '').toLowerCase();
+  const nameText = (file + ' ' + label).replace(/[._-]+/g, ' ');
+  if (/\bwidget\b|kwgt|klwp|icon pack/.test(nameText + ' ' + pkg)) return { category: 'Widgets', reason: 'from the name', weak: false };
+  const scores = { Games: gameEngine ? 4 : 0, Entertainment: 0, Tools: 0 };
+  Object.keys(CATEGORY_KEYWORDS).forEach(cat => {
+    CATEGORY_KEYWORDS[cat].forEach(k => {
+      if (nameText.includes(k)) scores[cat] += 2;
+      else if (pkg.includes(k.replace(/\s+/g, ''))) scores[cat] += 1;
+    });
+  });
+  if (/\.(games?|arcade)(\.|$)|game\./.test(pkg)) scores.Games += 3;
+  const ranked = Object.keys(scores).map(c => [c, scores[c]]).sort((a, b) => b[1] - a[1]);
+  if (ranked[0][1] <= 0) {
+    const fallback = gameEngine ? 'Games' : 'Tools';
+    return { category: fallback, reason: 'default guess', weak: true };
+  }
+  return { category: ranked[0][0], reason: gameEngine && ranked[0][0] === 'Games' ? 'from the game engine in the APK' : 'from the name and package', weak: ranked[0][1] <= 1 };
+}
+const CATEGORY_AI_PROMPT = 'You pick one catalog category for an Android app. Reply with ONE JSON object only, no markdown: {"category": "..."}. category must be exactly one of: Games, Tools, Entertainment, Widgets. Use Games for games and game mods, Entertainment for music, video, streaming, social and photo apps, Tools for utilities, system, file, network, VPN, security and customization apps, Widgets for home screen widgets, icon packs and widget makers.';
+async function refineCategoryWithAi(name, pkg, fileName) {
+  const provider = state.settings.aiProvider === 'openrouter' ? 'openrouter' : 'gemini';
+  const key = provider === 'openrouter' ? (state.settings.openRouterKey || '').trim() : (state.settings.geminiKey || '').trim();
+  if (!key) return '';
+  const prompt = 'App name: ' + name + '\nPackage: ' + pkg + '\nFile: ' + fileName;
+  try {
+    let text;
+    if (provider === 'openrouter') {
+      const model = state.settings.openRouterModel || OPENROUTER_FREE_FALLBACK[0];
+      try { text = await callOpenRouter(prompt, model, key, CATEGORY_AI_PROMPT); }
+      catch (e) { const alt = openRouterCandidates(model).find(m => m !== model); if (!alt) throw e; text = await callOpenRouter(prompt, alt, key, CATEGORY_AI_PROMPT); }
+    } else {
+      text = await callGemini(prompt, state.settings.geminiModel || GEMINI_MODEL_FALLBACK[0], key, CATEGORY_AI_PROMPT);
+    }
+    const j = parseAiJson(text);
+    const cat = Object.keys(j || {}).map(k => String(j[k]).trim()).find(v => CATEGORIES.includes(v));
+    return cat || '';
+  } catch (_) { return ''; }
 }
 async function parseApkBytes(bytes) {
   let meta = { packageName: '', versionName: '', versionCode: 0, label: '' };
@@ -1491,12 +1573,12 @@ function updateAiStatus(msg, kind) {
   el.className = 'mt-2 text-[11px] ' + (kind === 'err' ? 'font-semibold text-red-700' : kind === 'ok' ? 'font-semibold text-emerald-700' : 'text-slate');
   el.textContent = msg;
 }
-async function callGemini(prompt, model, key) {
+async function callGemini(prompt, model, key, systemPrompt) {
   const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: AI_SYSTEM_PROMPT }] },
+      systemInstruction: { parts: [{ text: systemPrompt || AI_SYSTEM_PROMPT }] },
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
       generationConfig: { temperature: 0.4, responseMimeType: 'application/json' },
     }),
@@ -1509,10 +1591,10 @@ async function callGemini(prompt, model, key) {
   if (!text) throw new Error((cand && cand.finishReason) ? ('Gemini returned no text (' + cand.finishReason + ').') : 'Gemini returned an empty answer.');
   return text;
 }
-async function callOpenRouter(prompt, model, key, jsonMode) {
+async function callOpenRouter(prompt, model, key, systemPrompt, jsonMode) {
   const body = {
     model: model,
-    messages: [{ role: 'system', content: AI_SYSTEM_PROMPT }, { role: 'user', content: prompt }],
+    messages: [{ role: 'system', content: systemPrompt || AI_SYSTEM_PROMPT }, { role: 'user', content: prompt }],
     temperature: 0.4,
   };
   if (jsonMode !== false) body.response_format = { type: 'json_object' };
@@ -1528,7 +1610,7 @@ async function callOpenRouter(prompt, model, key, jsonMode) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    if (jsonMode !== false && res.status === 400) return callOpenRouter(prompt, model, key, false);
+    if (jsonMode !== false && res.status === 400) return callOpenRouter(prompt, model, key, systemPrompt, false);
     const err = new Error((data.error && data.error.message) || ('OpenRouter error HTTP ' + res.status));
     err.status = res.status;
     err.retry = res.status === 429 || res.status === 502 || res.status === 503 || res.status === 500;
