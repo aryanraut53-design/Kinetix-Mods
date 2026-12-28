@@ -6,7 +6,6 @@
       "packageName": "com.spotify.music",
       "version": "9.1.58.1567",
       "versionCode": 142879449,
-      "minSdk": 24,
       "size": "135.4 MB",
       "category": "Entertainment",
       "iconUrl": "https://play-lh.googleusercontent.com/IzQgYCcnCFCD08GR-3bdtcT8xzOvrNkC84avGT5CwTX2VIqmTmKKJcP_Cd4JoBOdmCMlTndlOzV6hrthg2fOWA",
@@ -17,9 +16,9 @@
         "Premium Unlocked"
       ],
       "changelog": "Modded build v9.1.58.1567.",
-      "updatedAt": "2026-12-28T20:16:47.976Z",
+      "updatedAt": "2026-12-28T20:23:44.054Z",
       "description": "With the Spotify music and podcast app, you can play millions of songs, albums and original podcasts for free. We have even added audiobooks, so you can enjoy thousands of stories wherever you are!\n\nStream music and podcasts, listen to audiobooks, discover albums, playlists or even single songs for free on your mobile or tablet. Subscribe to Spotify Premium to download and listen offline wherever you are.\n\nSpotify gives you access to a world of free music, curated playlists, artists, and podcasts you love. Discover podcasts, new music, top songs or listen to your favorite artists and albums.\n\nWHY SPOTIFY FOR MUSIC AND PODCASTS?\n• Listen to over 80 million songs and 4 million podcasts (and counting)\n• Enjoy over 300,000 newly added audiobook titles\n• Discover new music, albums, playlists and original podcasts.\n• Search for your favorite song or artist by typing a lyric\n• Enjoy amazing sound quality on music and podcasts across all devices.\n• Create and share your own music playlists to suit your mood or discover other playlists you might like.\n• Listen to daily music mixes made just for you.\n• Explore top songs from different genres, countries or decades.\n• Subscribe to your favourite podcasts so that you never miss an episode, then curate your very own podcast library.\n• Bookmark individual podcasts into Playlists\n• Listen to music and podcasts on your mobile, tablet, desktop, PlayStation, Chromecast, TV, Wear OS or wearable device.\n\nListen and discover the latest music from artists like;\n• Bad Bunny\n• Billie Eilish\n• Renzo Pianciola\n• The Temper Trap\n• Harry Styles\n\nListen to your favorite music artists all day every day via the Popular Radio playlist feature. Here are just some of the artists we’ve already curated;\n• Taylor Swift\n• Drake\n• Eminem\n• Coldplay\n• Paolo Nutini\n• Fleetwood Mac\n\nListen to over 40 category genres - New Releases, Charts, Live Events, Made for You, At Home, Only You, Summer, Pop, Workout, Hip-Hop, Mood, Party, Pride, Dance/Electronic, Alternative, Indie, Equal, Wellness, Rock, Frequency, R&B, Disney,, Throwback, Radar, Chill, Sleep, In the car, Kids & Family, Caribbean, Classical, Romance, Jazz, Instrumental, Afro, Christian and Gospel and Country.\n\nListen to popular and exclusive podcasts like;\n• The Joe Rogan Experience\n• Modern Wisdom\n• 2 Bears, 1 Cave with Tom Segura and Bert Kreischer\n• Call Her Daddy and Crime Junkie\n\nSearch, discover and play music, podcasts and audiobooks from all over the world for free, anywhere, anytime or create your own music playlists with the latest songs to suit your mood.\n\nWHY GO PREMIUM?\n• Listen to albums and playlists without ad breaks.\n• Download and listen to music and podcasts offline, wherever you are.\n• Jump back in and listen to your top songs with on-demand playback.\n• Choose from 4 subscription options – Individual, Duo, Family, Student. There’s no commitment and you can cancel any time\n\nAudiobooks in Premium currently available in Australia, the UK & the US. Discover 250,000+ titles, 15 hours/month of available listening for Premium Individual subscribers and Duo & Family plan managers.\n\nExperience Spotify on your Wear OS device:\n• Enjoy your favourite music and podcasts without having your phone around.\n• Control playback on your phone or any of your Spotify compatible devices.\n• Download your favourite content for offline listening on the go (Premium only).\n• Get instant access to Spotify with our Tiles and Complications.\n\nPlease note: This app features Nielsen’s audience measurement software which will allow you to contribute to market research, such as Nielsen’s Audio Measurement. If you don't want to participate, you can opt-out within the app settings. To learn more about our digital audience measurement products and your choices in regard to them, please visit https://www.nielsen.com/digitalprivacy for more information.",
-      "author": "Aryan Raut",
+      "author": "Modyolo",
       "screenshots": [
         "https://play-lh.googleusercontent.com/pcsb/AEecphaG_hASwROQamE7HVGdV3koGB3Fj9uu0RoCh--yL--PuNmQLmrsWEuyoUJ8WQcGURjn1aocol2xx0xOmRwf0T0tpERKxHw",
         "https://play-lh.googleusercontent.com/pcsb/AEecphZOkv7M35ePOqpqO-GFASA38pNWnlbbf1eMJbaWhxIgsurq4KuYulDLygek7xnSqGDwH8nbqJJ2_5IUyOMmG0ONhadMwIqY",
@@ -61,8 +60,7 @@
         "https://play-lh.googleusercontent.com/hJKqc5yh6HrSG9SqA3PPNtV5FZq1XLEzht50IDMbcuRrc49WQdkzC3OKlN0nw3Xt5XWoG6sQZ4vAvl8Dx6WlinI",
         "https://play-lh.googleusercontent.com/yGYH3epR0uDRwBpLltzeO2umTQ41WklbnE0LxzI57U5gY6RrOPcDxPwXF-ZdcsZjZ4OIsWCLhJfshLdvuMZxtg"
       ],
-      "platform": "Android",
-      "minSdk": 24
+      "platform": "Android"
     },
     {
       "id": "shadow-fight-2",
