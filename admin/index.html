@@ -1112,7 +1112,7 @@ function parseAxml(buf) {
   let off = 0;
   let strings = [];
   let resIds = [];
-  const result = { packageName: '', versionName: '', versionCode: 0, label: '' };
+  const result = { packageName: '', versionName: '', versionCode: 0, label: '', labelResId: 0, iconResId: 0, roundIconResId: 0, anyIconResId: 0 };
   let manifestSeen = false;
   while (off + 8 <= buf.length) {
     const type = u16(off);
@@ -1148,7 +1148,8 @@ function parseAxml(buf) {
         else if (dataType === 0x01 && rawValue !== 0xffffffff && rawValue < strings.length) strVal = ''; // resource reference: not a literal
         if (dataType === 0x10 || dataType === 0x11) intVal = data;
         else if (dataType === 0x1f) intVal = data ? 1 : 0;
-        attrs[aName] = { name: aName, resId, strVal, intVal, dataType };
+        attrs[aName] = { name: aName, resId, strVal, intVal, dataType, data };
+        if ((resId === 0x01010002 || aName === 'icon') && dataType === 0x01 && data && !result.anyIconResId) result.anyIconResId = data >>> 0;
       }
       if (elName === 'manifest' && !manifestSeen) {
         manifestSeen = true;
@@ -1160,15 +1161,174 @@ function parseAxml(buf) {
         });
       } else if (elName === 'application') {
         Object.values(attrs).forEach(at => {
-          if ((at.resId === 0x01010001 || at.name === 'label') && at.strVal && !result.label) result.label = at.strVal;
+          if (at.resId === 0x01010001 || at.name === 'label') {
+            if (at.strVal && !result.label) result.label = at.strVal;
+            if (at.dataType === 0x01 && at.data && !result.labelResId) result.labelResId = at.data >>> 0;
+          }
+          if ((at.resId === 0x01010002 || at.name === 'icon') && at.dataType === 0x01 && at.data && !result.iconResId) result.iconResId = at.data >>> 0;
+          if ((at.resId === 0x0101052c || at.name === 'roundIcon') && at.dataType === 0x01 && at.data && !result.roundIconResId) result.roundIconResId = at.data >>> 0;
         });
       }
     }
     off += size;
   }
+  if (!result.iconResId) result.iconResId = result.roundIconResId || result.anyIconResId || 0;
   return result;
 }
 const MAX_APK_BYTES = 100 * 1024 * 1024;
+const ICON_DENSITY = d => { if (!d || d === 0xffff || d === 0xfffe) return 0; return d; };
+/** Reads resources.arsc and returns a map: resource id -> [{path, density}] for file-backed values (drawables, mipmaps, xml). */
+function parseArscPaths(buf) {
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  const u16 = o => dv.getUint16(o, true);
+  const u32 = o => dv.getUint32(o, true);
+  const map = new Map();
+  let off = buf.length >= 8 && u16(0) === 0x0002 ? Math.max(12, u16(2)) : 0;
+  let globalStrings = [];
+  const packages = [];
+  while (off + 8 <= buf.length) {
+    const type = u16(off);
+    const size = u32(off + 4);
+    if (size < 8) break;
+    if (type === 0x0001) globalStrings = readAxmlStringPool(buf, dv, off);
+    else if (type === 0x0200) packages.push(off);
+    off += size;
+  }
+  packages.forEach(pkgOff => {
+    const pkgId = u32(pkgOff + 8);
+    let p = pkgOff + u16(pkgOff + 2);
+    const pkgEnd = Math.min(buf.length, pkgOff + u32(pkgOff + 4));
+    while (p + 8 <= pkgEnd) {
+      const t = u16(p);
+      const sz = u32(p + 4);
+      if (sz < 8) break;
+      if (t === 0x0201) {
+        const hs = u16(p + 2);
+        const typeId = buf[p + 8];
+        const flags = buf[p + 9];
+        const entryCount = u32(p + 12);
+        const entriesStart = u32(p + 16);
+        const density = u16(p + 20 + 14);
+        const sparse = (flags & 0x01) !== 0;
+        const offset16 = (flags & 0x02) !== 0;
+        const items = [];
+        if (sparse) {
+          for (let i = 0; i < entryCount; i++) items.push([u16(p + hs + i * 4), u16(p + hs + i * 4 + 2) * 4]);
+        } else {
+          for (let i = 0; i < entryCount; i++) {
+            let ofs;
+            if (offset16) { const v = u16(p + hs + i * 2); ofs = v === 0xffff ? -1 : v * 4; }
+            else { const v = u32(p + hs + i * 4); ofs = v === 0xffffffff ? -1 : v; }
+            if (ofs >= 0) items.push([i, ofs]);
+          }
+        }
+        items.forEach(([idx, ofs]) => {
+          const e = p + entriesStart + ofs;
+          if (e + 8 > buf.length) return;
+          const eSize = u16(e);
+          const eFlags = u16(e + 2);
+          if (eFlags & 0x0001) return; // bag / complex entry: not a file
+          const v = e + eSize;
+          if (v + 8 > buf.length) return;
+          const dataType = buf[v + 3];
+          const data = u32(v + 4);
+          const resId = (((pkgId & 0xff) << 24) | ((typeId & 0xff) << 16) | (idx & 0xffff)) >>> 0;
+          if (dataType === 0x03) {
+            const path = globalStrings[data];
+            if (!path || /\.\./.test(path)) return;
+            if (!map.has(resId)) map.set(resId, []);
+            map.get(resId).push({ path, density });
+          } else if (dataType === 0x01 && data) {
+            if (!map.has(resId)) map.set(resId, []);
+            map.get(resId).push({ ref: data >>> 0, density });
+          }
+        });
+      }
+      p += sz;
+    }
+  });
+  return map;
+}
+/** Finds the drawable resource id used by an adaptive icon XML (foreground, or any drawable reference). */
+function findAdaptiveIconRef(buf) {
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  const u16 = o => dv.getUint16(o, true);
+  const u32 = o => dv.getUint32(o, true);
+  let off = 0;
+  let strings = [];
+  let resIds = [];
+  let anyRef = 0;
+  while (off + 8 <= buf.length) {
+    const type = u16(off);
+    const size = u32(off + 4);
+    if (size < 8) break;
+    if (type === 0x0001) strings = readAxmlStringPool(buf, dv, off);
+    else if (type === 0x0180) {
+      const n = Math.max(0, Math.floor((size - u16(off + 2)) / 4));
+      resIds = [];
+      for (let i = 0; i < n; i++) resIds.push(u32(off + u16(off + 2) + i * 4));
+    } else if (type === 0x0102) {
+      const elName = strings[u32(off + 20)] || '';
+      const attrStart = u16(off + 24);
+      const attrSize = u16(off + 26);
+      const attrCount = u16(off + 28);
+      const base = off + 16 + attrStart;
+      for (let i = 0; i < attrCount; i++) {
+        const a = base + i * attrSize;
+        if (a + 20 > buf.length) break;
+        const nameIdx = u32(a + 4);
+        const aName = strings[nameIdx] || '';
+        const dataType = buf[a + 15];
+        const data = u32(a + 16);
+        if (dataType !== 0x01 || !data) continue;
+        const resId = resIds[nameIdx] || 0;
+        if ((elName === 'foreground' || elName === 'background' || elName === 'monochrome') && (aName === 'drawable' || resId === 0x01010199)) return data >>> 0;
+        if (!anyRef) anyRef = data >>> 0;
+      }
+    }
+    off += size;
+  }
+  return anyRef;
+}
+function resolveArscString(arsc, resId, depth) {
+  if (!resId || depth > 4) return '';
+  const vals = arsc.get(resId) || [];
+  for (const v of vals) {
+    if (v.path && v.path.length <= 80 && !/^res\//.test(v.path) && !/\.(xml|png|webp)$/i.test(v.path)) return v.path;
+  }
+  for (const v of vals) {
+    if (v.ref) { const s = resolveArscString(arsc, v.ref, depth + 1); if (s) return s; }
+  }
+  return '';
+}
+async function resolveApkIcon(zip, arsc, iconResId) {
+  const paths = (iconResId && arsc.get(iconResId)) || [];
+  const raster = [];
+  const xmls = [];
+  paths.forEach(p => { if (/\.(png|webp)$/i.test(p.path)) raster.push(p); else if (/\.xml$/i.test(p.path)) xmls.push(p); });
+  if (!raster.length && xmls.length) {
+    xmls.sort((a, b) => ICON_DENSITY(b.density) - ICON_DENSITY(a.density));
+    for (const x of xmls) {
+      const entry = zip.file(x.path);
+      if (!entry) continue;
+      try {
+        const ref = findAdaptiveIconRef(await entry.async('uint8array'));
+        const sub = (ref && arsc.get(ref)) || [];
+        sub.forEach(p => { if (/\.(png|webp)$/i.test(p.path)) raster.push(p); });
+        if (raster.length) break;
+      } catch (_) { /* try the next one */ }
+    }
+  }
+  if (!raster.length) return null;
+  raster.sort((a, b) => ICON_DENSITY(b.density) - ICON_DENSITY(a.density));
+  for (const p of raster) {
+    const entry = zip.file(p.path);
+    if (!entry) continue;
+    const bytes = await entry.async('uint8array');
+    if (bytes.length) return { bytes: bytes, ext: /\.png$/i.test(p.path) ? 'png' : 'webp', name: p.path };
+  }
+  return null;
+}
 function pickApkIconEntry(zip) {
   const entries = Object.values(zip.files).filter(f => !f.dir && /^res\/(mipmap|drawable)[^/]*\/[^/]+\.(png|webp)$/i.test(f.name));
   if (!entries.length) return null;
@@ -1194,10 +1354,23 @@ async function parseApkBundle(bytes) {
   try {
     if (typeof JSZip === 'undefined') throw new Error('ZIP reader unavailable');
     const zip = await JSZip.loadAsync(bytes);
-    const entry = pickApkIconEntry(zip);
-    if (entry) {
-      const iconBytes = await entry.async('uint8array');
-      icon = { bytes: iconBytes, ext: /\.png$/i.test(entry.name) ? 'png' : 'webp', name: entry.name };
+    let arsc = null;
+    try {
+      const resEntry = zip.file('resources.arsc');
+      if (resEntry) arsc = parseArscPaths(await resEntry.async('uint8array'));
+    } catch (_) { arsc = null; }
+    if (arsc && !meta.label && meta.labelResId) {
+      const v = resolveArscString(arsc, meta.labelResId, 0);
+      if (v) meta.label = v;
+    }
+    const iconId = meta.iconResId || meta.roundIconResId || meta.anyIconResId || 0;
+    if (arsc && iconId) icon = await resolveApkIcon(zip, arsc, iconId);
+    if (!icon) {
+      const entry = pickApkIconEntry(zip);
+      if (entry) {
+        const iconBytes = await entry.async('uint8array');
+        icon = { bytes: iconBytes, ext: /\.png$/i.test(entry.name) ? 'png' : 'webp', name: entry.name };
+      }
     }
   } catch (_) { /* icon stays empty */ }
   return { meta: meta, icon: icon };
