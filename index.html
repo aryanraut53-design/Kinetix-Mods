@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kinetix Mods Admin — The Modding Devil</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          cherry: { DEFAULT: '#D90429', dark: '#9B001C', ink: '#C9002B', blush: '#FFF0F3', chip: '#FFE5EC' },
+          ink: '#141115',
+          slate: '#5C5358',
+          porcelain: '#FFF8F9',
+        },
+        fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'sans-serif'] },
+        boxShadow: { card: '0 1px 2px rgba(20,17,21,.04), 0 8px 24px rgba(217,4,41,.06)' },
+      },
+    },
+  };
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: Inter, ui-sans-serif, system-ui, 'Segoe UI', sans-serif; }
+  .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .modal-backdrop { backdrop-filter: blur(3px); }
+  input, select, textarea { outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: #D90429; box-shadow: 0 0 0 3px rgba(217,4,41,.12); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #f3c6d0; border-radius: 999px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body class="bg-white text-ink antialiased">
+
+<!-- ============ HEADER ============ -->
+<header class="sticky top-0 z-30 border-b border-cherry/10 bg-white/90 backdrop-blur">
+  <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
+    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-cherry/15 bg-cherry-blush">
+      <svg viewBox="0 0 64 64" class="h-8 w-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Kinetix Mods logo">
+        <path d="M16 15v34" stroke="#D90429" stroke-width="8" stroke-linecap="round"/>
+        <path d="M25 33 43 16" stroke="#D90429" stroke-width="8" stroke-linecap="round"/>
+        <path d="M25 31 43 48" stroke="#D90429" stroke-width="8" stroke-linecap="round"/>
+        <path d="M43 16c1-5 4-9 9-11-2 4-2 7-2 11Z" fill="#D90429"/>
+        <path d="M43 48c1 5 4 9 9 11-2-4-2-7-2-11Z" fill="#D90429"/>
+      </svg>
+    </div>
+    <div class="min-w-0 flex-1">
+      <h1 class="truncate text-lg font-extrabold tracking-tight sm:text-xl">Kinetix Mods <span class="text-cherry">—</span> The Modding Devil</h1>
+      <p class="truncate text-xs text-slate">Corporate Admin Panel · Android Releases Only</p>
+    </div>
+    <div class="hidden items-center gap-2 md:flex">
+      <span id="syncBadge" class="inline-flex items-center gap-1.5 rounded-full border border-cherry/15 bg-cherry-blush px-3 py-1.5 text-xs font-semibold text-cherry-dark">
+        <span id="syncDot" class="h-2 w-2 rounded-full bg-amber-500"></span>
+        <span id="syncText">Draft</span>
+      </span>
+      <button onclick="openSettings()" class="inline-flex items-center gap-2 rounded-xl border border-cherry/20 bg-white px-3.5 py-2 text-sm font-semibold text-ink hover:bg-cherry-blush transition">
+        <svg class="h-4 w-4 text-cherry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        GitHub Settings
+      </button>
+      <button onclick="openImport()" class="inline-flex items-center gap-2 rounded-xl border border-cherry/20 bg-white px-3.5 py-2 text-sm font-semibold text-ink hover:bg-cherry-blush transition">
+        <svg class="h-4 w-4 text-cherry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Import APK / JSON
+      </button>
+      <button onclick="openExport()" class="inline-flex items-center gap-2 rounded-xl border border-cherry/20 bg-white px-3.5 py-2 text-sm font-semibold text-ink hover:bg-cherry-blush transition">
+        <svg class="h-4 w-4 text-cherry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 3h-7v7"/><path d="m21 3-9 9"/></svg>
+        JSON
+      </button>
+      <button id="publishBtn" onclick="publish()" class="inline-flex items-center gap-2 rounded-xl bg-cherry px-4 py-2 text-sm font-bold text-white shadow-card hover:bg-cherry-dark transition disabled:opacity-60">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+        <span id="publishLabel">Publish Live to Store</span>
+      </button>
+    </div>
+    <button onclick="openMobileMenu()" class="ml-auto inline-flex h-10 w-10 items-center justify-center rounded-xl border border-cherry/20 text-cherry md:hidden" aria-label="Menu">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </div>
+  <!-- Mobile action row -->
+  <div id="mobileMenu" class="hidden border-t border-cherry/10 px-4 py-3 md:hidden">
+    <div class="grid grid-cols-2 gap-2">
+      <button onclick="openSettings()" class="rounded-xl border border-cherry/20 px-3 py-2 text-sm font-semibold">GitHub Settings</button>
+      <button onclick="openImport()" class="rounded-xl border border-cherry/20 px-3 py-2 text-sm font-semibold">Import APK / JSON</button>
+      <button onclick="openExport()" class="rounded-xl border border-cherry/20 px-3 py-2 text-sm font-semibold">JSON Preview</button>
+      <button onclick="publish()" class="rounded-xl bg-cherry px-3 py-2 text-sm font-bold text-white">Publish Live</button>
+    </div>
+  </div>
+</header>
+
+<main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+
+  <!-- ============ STATS ============ -->
+  <section class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div class="rounded-2xl border border-cherry/10 bg-white p-4 shadow-card">
+      <p class="text-xs font-semibold uppercase tracking-wide text-slate">Published Releases</p>
+      <p id="statTotal" class="mt-1 text-3xl font-extrabold text-ink">0</p>
+    </div>
+    <div class="rounded-2xl border border-cherry/10 bg-white p-4 shadow-card">
+      <p class="text-xs font-semibold uppercase tracking-wide text-slate">Categories</p>
+      <p id="statCats" class="mt-1 text-3xl font-extrabold text-ink">0</p>
+    </div>
+    <div class="rounded-2xl border border-cherry/10 bg-white p-4 shadow-card">
+      <p class="text-xs font-semibold uppercase tracking-wide text-slate">GitHub Repo</p>
+      <p id="statRepo" class="mt-1 truncate text-sm font-bold text-ink">Not connected</p>
+    </div>
+    <div class="rounded-2xl border border-cherry/10 bg-white p-4 shadow-card">
+      <p class="text-xs font-semibold uppercase tracking-wide text-slate">Last Sync</p>
+      <p id="statSync" class="mt-1 text-sm font-bold text-ink">—</p>
+    </div>
+  </section>
+
+  <!-- ============ TOOLBAR ============ -->
+  <section class="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+      <div class="relative flex-1 sm:max-w-sm">
+        <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="searchInput" type="search" placeholder="Search apps, packages, versions..." oninput="state.search = this.value; renderGrid()"
+          class="w-full rounded-xl border border-cherry/15 bg-white py-2.5 pl-10 pr-3 text-sm placeholder:text-slate/70" />
+      </div>
+      <div id="categoryFilters" class="flex flex-wrap gap-2"></div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="loadCatalog()" id="loadBtn" class="inline-flex items-center gap-2 rounded-xl border border-cherry/20 bg-white px-3.5 py-2.5 text-sm font-semibold hover:bg-cherry-blush transition">
+        <svg class="h-4 w-4 text-cherry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        Load from GitHub
+      </button>
+      <button onclick="openForm(-1)" class="inline-flex items-center gap-2 rounded-xl bg-cherry px-4 py-2.5 text-sm font-bold text-white shadow-card hover:bg-cherry-dark transition">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Add Release
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ CATALOG GRID ============ -->
+  <section id="gridWrap" class="mt-6"></section>
+
+  <footer class="mt-14 border-t border-cherry/10 py-6 text-center text-xs text-slate">
+    Kinetix Mods — The Modding Devil · by Aryan Raut · Android mobile releases only · Settings and token stay in this browser's localStorage.
+  </footer>
+</main>
+
+<!-- ============ SETTINGS MODAL ============ -->
+<div id="settingsModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 p-4">
+  <div class="w-full max-w-lg overflow-hidden rounded-3xl border border-cherry/15 bg-white shadow-2xl">
+    <div class="flex items-center justify-between border-b border-cherry/10 px-6 py-4">
+      <div>
+        <h2 class="text-lg font-extrabold">GitHub Sync Settings</h2>
+        <p class="text-xs text-slate">Direct sync with the GitHub Contents API. Saved only in this browser.</p>
+      </div>
+      <button onclick="closeModal('settingsModal')" class="rounded-lg p-2 text-slate hover:bg-cherry-blush" aria-label="Close">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="max-h-[70vh] space-y-4 overflow-y-auto px-6 py-5">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">GitHub Username</span>
+          <input id="s-owner" placeholder="aryanraut53-design" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" /></label>
+        <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Repository Name</span>
+          <input id="s-repo" placeholder="Kinetix-Mods" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" /></label>
+        <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Branch</span>
+          <input id="s-branch" placeholder="main" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" /></label>
+        <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Catalog File Path</span>
+          <input id="s-path" placeholder="catalog.json" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" /></label>
+      </div>
+      <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">GitHub Personal Access Token (PAT)</span>
+        <input id="s-token" type="password" autocomplete="off" placeholder="github_pat_..." class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 font-mono text-sm" />
+        <span class="mt-1.5 block text-[11px] leading-relaxed text-slate">Needs <b>Contents: Read and write</b> permission on this repository (classic token: <code>repo</code> scope). The token is stored in localStorage and sent only to api.github.com.</span>
+      </label>
+      <div class="rounded-2xl border border-cherry/10 bg-cherry-blush/70 p-4 text-xs leading-relaxed text-cherry-dark">
+        <b>Catalog endpoint used by the app:</b><br/>
+        <code id="endpointPreview" class="break-all font-mono">https://raw.githubusercontent.com/aryanraut53-design/Kinetix-Mods/main/catalog.json</code>
+      </div>
+    </div>
+    <div class="flex items-center justify-between gap-3 border-t border-cherry/10 bg-porcelain px-6 py-4">
+      <button onclick="clearSettings()" class="text-xs font-semibold text-slate hover:text-cherry">Clear settings</button>
+      <div class="flex gap-2">
+        <button onclick="closeModal('settingsModal')" class="rounded-xl border border-cherry/20 bg-white px-4 py-2.5 text-sm font-semibold">Cancel</button>
+        <button onclick="saveSettings()" class="rounded-xl bg-cherry px-4 py-2.5 text-sm font-bold text-white hover:bg-cherry-dark">Save Settings</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP FORM MODAL ============ -->
+<div id="formModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 p-4">
+  <div class="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-cherry/15 bg-white shadow-2xl">
+    <div class="flex items-center justify-between border-b border-cherry/10 px-6 py-4">
+      <div>
+        <h2 id="formTitle" class="text-lg font-extrabold">Add Android Release</h2>
+        <p class="text-xs text-slate">Android mobile only. No TV or PC fields.</p>
+      </div>
+      <button onclick="closeModal('formModal')" class="rounded-lg p-2 text-slate hover:bg-cherry-blush" aria-label="Close">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">App Name *</span>
+          <input id="f-name" placeholder="Spotify Mod" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" /></label>
+        <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Package Name *</span>
+          <input id="f-package" placeholder="com.spotify.music" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 font-mono text-sm" /></label>
+        <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Version Name</span>
+          <input id="f-version" placeholder="8.9.42" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" /></label>
+        <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Version Code</span>
+          <input id="f-versionCode" type="number" min="0" placeholder="8942" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" /></label>
+        <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">File Size</span>
+          <input id="f-size" placeholder="84 MB" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" /></label>
+        <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Category</span>
+          <select id="f-category" class="w-full rounded-xl border border-cherry/15 bg-white px-3.5 py-2.5 text-sm">
+            <option>Games</option><option>Tools</option><option>Entertainment</option><option>Widgets</option>
+          </select></label>
+      </div>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">App Icon URL</span>
+          <input id="f-icon" placeholder="https://.../icon.png" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" /></label>
+        <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Banner URL</span>
+          <input id="f-banner" placeholder="https://.../banner.jpg" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" /></label>
+      </div>
+      <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Screenshot URLs <span class="font-medium normal-case text-slate">(one per line)</span></span>
+        <textarea id="f-shots" rows="2" placeholder="https://.../shot1.png&#10;https://.../shot2.png" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 font-mono text-xs"></textarea></label>
+      <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Direct .apk Download URL <span class="font-medium normal-case text-slate">(GitHub Releases / Cloudflare R2)</span></span>
+        <input id="f-apk" placeholder="https://github.com/.../releases/download/v1.0/App.apk" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 font-mono text-xs" /></label>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Source Tag</span>
+          <input id="f-source" list="sourceTags" placeholder="Official Build" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" />
+          <datalist id="sourceTags"><option>Official Build</option><option>Verified Release</option><option>Community Build</option><option>Beta Build</option></datalist></label>
+        <div class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Release Notes</span>
+          <textarea id="f-notes" rows="1" placeholder="What changed in this build" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm"></textarea></div>
+      </div>
+      <div>
+        <span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Mod Features</span>
+        <div class="flex gap-2">
+          <input id="f-tag-input" placeholder="e.g. Premium Unlocked" onkeydown="if(event.key==='Enter'){event.preventDefault();addTagFromInput();}"
+            class="flex-1 rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" />
+          <button onclick="addTagFromInput()" class="inline-flex items-center gap-1.5 rounded-xl border border-cherry/25 bg-cherry-blush px-4 py-2.5 text-sm font-bold text-cherry-dark hover:bg-cherry-chip transition">+ Add Tag</button>
+        </div>
+        <div id="tagList" class="mt-3 flex flex-wrap gap-2"></div>
+        <p class="mt-2 text-[11px] text-slate">Press Enter or tap “+ Add Tag”. Tap a pill to remove it.</p>
+      </div>
+    </div>
+    <div class="flex items-center justify-between gap-3 border-t border-cherry/10 bg-porcelain px-6 py-4">
+      <span id="formUpdatedAt" class="truncate text-[11px] text-slate"></span>
+      <div class="flex gap-2">
+        <button onclick="closeModal('formModal')" class="rounded-xl border border-cherry/20 bg-white px-4 py-2.5 text-sm font-semibold">Cancel</button>
+        <button onclick="saveForm()" class="rounded-xl bg-cherry px-4 py-2.5 text-sm font-bold text-white hover:bg-cherry-dark">Save Release</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ IMPORT MODAL ============ -->
+<div id="importModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 p-4">
+  <div class="w-full max-w-lg overflow-hidden rounded-3xl border border-cherry/15 bg-white shadow-2xl">
+    <div class="flex items-center justify-between border-b border-cherry/10 px-6 py-4">
+      <div>
+        <h2 class="text-lg font-extrabold">Import from APK / JSON</h2>
+        <p class="text-xs text-slate">Reads package, version and app name from an .apk, or apps from a catalog .json file.</p>
+      </div>
+      <button onclick="closeModal('importModal')" class="rounded-lg p-2 text-slate hover:bg-cherry-blush" aria-label="Close">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="px-6 py-5">
+      <label id="dropZone" class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-cherry/25 bg-cherry-blush/50 px-6 py-10 text-center hover:border-cherry/50 transition">
+        <svg class="h-9 w-9 text-cherry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M20 16.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5"/></svg>
+        <span class="text-sm font-bold text-ink">Choose an .apk or .json file</span>
+        <span class="text-xs text-slate">APK metadata is read on this device. Nothing is uploaded.</span>
+        <input id="importFile" type="file" accept=".apk,.json,application/json,application/vnd.android.package-archive" class="hidden" onchange="handleImportFile(this.files[0]); this.value='';" />
+      </label>
+      <div id="importLog" class="mt-4 hidden max-h-40 overflow-y-auto rounded-2xl border border-cherry/10 bg-porcelain p-3 font-mono text-[11px] leading-relaxed text-slate"></div>
+    </div>
+    <div class="flex justify-end gap-2 border-t border-cherry/10 bg-porcelain px-6 py-4">
+      <button onclick="closeModal('importModal')" class="rounded-xl border border-cherry/20 bg-white px-4 py-2.5 text-sm font-semibold">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ EXPORT MODAL ============ -->
+<div id="exportModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 p-4">
+  <div class="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-cherry/15 bg-white shadow-2xl">
+    <div class="flex items-center justify-between border-b border-cherry/10 px-6 py-4">
+      <div>
+        <h2 class="text-lg font-extrabold">catalog.json Preview</h2>
+        <p class="text-xs text-slate">Exact JSON that will be published to GitHub and read by the Android app.</p>
+      </div>
+      <button onclick="closeModal('exportModal')" class="rounded-lg p-2 text-slate hover:bg-cherry-blush" aria-label="Close">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="flex-1 overflow-hidden px-6 py-5">
+      <textarea id="exportText" readonly spellcheck="false" class="h-[52vh] w-full resize-none rounded-2xl border border-cherry/15 bg-porcelain p-4 font-mono text-xs leading-relaxed"></textarea>
+    </div>
+    <div class="flex flex-wrap justify-end gap-2 border-t border-cherry/10 bg-porcelain px-6 py-4">
+      <button onclick="copyExport()" class="rounded-xl border border-cherry/20 bg-white px-4 py-2.5 text-sm font-semibold">Copy JSON</button>
+      <button onclick="downloadExport()" class="rounded-xl border border-cherry/20 bg-white px-4 py-2.5 text-sm font-semibold">Download catalog.json</button>
+      <button onclick="closeModal('exportModal')" class="rounded-xl bg-cherry px-4 py-2.5 text-sm font-bold text-white hover:bg-cherry-dark">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TOASTS ============ -->
+<div id="toastWrap" class="pointer-events-none fixed bottom-5 left-1/2 z-[60] flex w-full max-w-md -translate-x-1/2 flex-col items-center gap-2 px-4"></div>
+
+<script>
+/* ============================================================
+   Kinetix Mods Admin — state, GitHub Contents API, UI
+   ============================================================ */
+const SETTINGS_KEY = 'kinetix_admin_settings_v1';
+const DRAFT_KEY = 'kinetix_admin_catalog_v1';
+const DEFAULT_SETTINGS = { owner: 'aryanraut53-design', repo: 'Kinetix-Mods', branch: 'main', path: 'catalog.json', token: '' };
+const CATEGORIES = ['Games', 'Tools', 'Entertainment', 'Widgets'];
+const CATEGORY_STYLES = {
+  Games: 'bg-cherry text-white',
+  Tools: 'bg-cherry-chip text-cherry-dark',
+  Entertainment: 'bg-cherry-blush text-cherry-dark border border-cherry/20',
+  Widgets: 'bg-ink text-white',
+};
+const state = {
+  settings: loadSettings(),
+  apps: [],
+  sha: null,
+  dirty: false,
+  loadedFromGitHub: false,
+  lastSync: '',
+  search: '',
+  category: 'All',
+  editingIndex: -1,
+  tags: [],
+  busy: false,
+};
+
+function $(id) { return document.getElementById(id); }
+function loadSettings() {
+  try { return { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') || {}) }; }
+  catch (_) { return { ...DEFAULT_SETTINGS }; }
+}
+function saveDraft() {
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(state.apps)); } catch (_) {}
+}
+function loadDraft() {
+  try { const raw = localStorage.getItem(DRAFT_KEY); const val = raw ? JSON.parse(raw) : []; return Array.isArray(val) ? val.map(normalizeApp) : []; }
+  catch (_) { return []; }
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function uid(prefix) { return prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function slugify(s) {
+  return String(s || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'release';
+}
+function uniqueId(base, ignoreIndex) {
+  let id = base; let n = 2;
+  while (state.apps.some((a, i) => i !== ignoreIndex && a.id === id)) { id = base + '-' + n; n++; }
+  return id;
+}
+
+/* ---------- Normalization (matches Android KinetixApp fields) ---------- */
+function normalizeApp(raw) {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const features = Array.isArray(r.modFeatures) ? r.modFeatures
+    : Array.isArray(r.patches) ? r.patches
+    : Array.isArray(r.tags) ? r.tags
+    : typeof r.modFeatures === 'string' ? r.modFeatures.split(',') : [];
+  const shots = Array.isArray(r.screenshots) ? r.screenshots
+    : typeof r.screenshots === 'string' ? r.screenshots.split(/\r?\n/) : [];
+  return {
+    id: String(r.id || '').trim(),
+    name: String(r.name || r.title || '').trim(),
+    packageName: String(r.packageName || r.package || '').trim(),
+    version: String(r.version || r.versionName || '').trim(),
+    versionCode: Number.isFinite(Number(r.versionCode)) ? Number(r.versionCode) : 0,
+    size: String(r.size || '').trim(),
+    category: CATEGORIES.includes(String(r.category || '')) ? String(r.category) : (String(r.category || '').trim() || 'Tools'),
+    iconUrl: String(r.iconUrl || r.icon || '').trim(),
+    bannerUrl: String(r.bannerUrl || '').trim(),
+    apkUrl: String(r.apkUrl || r.downloadUrl || '').trim(),
+    sourceBadge: String(r.sourceBadge || 'Official Build').trim(),
+    modFeatures: features.map(s => String(s).trim()).filter(Boolean),
+    changelog: String(r.changelog || r.releaseNotes || '').trim(),
+    updatedAt: String(r.updatedAt || '').trim(),
+    description: String(r.description || '').trim(),
+    author: String(r.author || 'Aryan Raut').trim(),
+    screenshots: shots.map(s => String(s).trim()).filter(Boolean),
+    platform: 'Android',
+  };
+}
+function normalizeCatalog(data) {
+  let list = [];
+  if (Array.isArray(data)) list = data;
+  else if (data && Array.isArray(data.apps)) list = data.apps;
+  else if (data && typeof data === 'object' && (data.name || data.packageName || data.package)) list = [data];
+  return list.map(normalizeApp).filter(a => a.name || a.packageName).map((a, i) => a.id ? a : { ...a, id: 'release-' + i });
+}
+
+/* ---------- Toast ---------- */
+function toast(msg, kind) {
+  const colors = {
+    ok: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+    err: 'border-red-200 bg-red-50 text-red-800',
+    warn: 'border-amber-200 bg-amber-50 text-amber-800',
+    info: 'border-cherry/20 bg-cherry-blush text-cherry-dark',
+  };
+  const el = document.createElement('div');
+  el.className = 'pointer-events-auto w-full rounded-2xl border px-4 py-3 text-sm font-semibold shadow-card ' + (colors[kind] || colors.info);
+  el.textContent = msg;
+  $('toastWrap').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; setTimeout(() => el.remove(), 260); }, 3600);
+}
+
+/* ---------- Modals ---------- */
+function openModal(id) { $(id).classList.remove('hidden'); $(id).classList.add('flex'); }
+function closeModal(id) { $(id).classList.add('hidden'); $(id).classList.remove('flex'); }
+function openMobileMenu() { $('mobileMenu').classList.toggle('hidden'); }
+
+/* ---------- Settings ---------- */
+function openSettings() {
+  const s = state.settings;
+  $('s-owner').value = s.owner || '';
+  $('s-repo').value = s.repo || '';
+  $('s-branch').value = s.branch || 'main';
+  $('s-path').value = s.path || 'catalog.json';
+  $('s-token').value = s.token || '';
+  updateEndpointPreview();
+  openModal('settingsModal');
+}
+function updateEndpointPreview() {
+  const o = $('s-owner').value.trim() || '<user>';
+  const r = $('s-repo').value.trim() || '<repo>';
+  const b = $('s-branch').value.trim() || 'main';
+  const p = $('s-path').value.trim().replace(/^\/+/, '') || 'catalog.json';
+  $('endpointPreview').textContent = 'https://raw.githubusercontent.com/' + o + '/' + r + '/' + b + '/' + p;
+}
+['s-owner', 's-repo', 's-branch', 's-path'].forEach(id => {
+  document.addEventListener('DOMContentLoaded', () => $(id).addEventListener('input', updateEndpointPreview));
+});
+function saveSettings() {
+  const next = {
+    owner: $('s-owner').value.trim(),
+    repo: $('s-repo').value.trim(),
+    branch: $('s-branch').value.trim() || 'main',
+    path: $('s-path').value.trim().replace(/^\/+/, '') || 'catalog.json',
+    token: $('s-token').value.trim(),
+  };
+  state.settings = next;
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+  state.sha = null;
+  closeModal('settingsModal');
+  render();
+  toast('GitHub settings saved.', 'ok');
+  if (next.owner && next.repo) loadCatalog();
+}
+function clearSettings() {
+  if (!confirm('Clear GitHub settings and the saved token from this browser?')) return;
+  state.settings = { ...DEFAULT_SETTINGS };
+  state.sha = null;
+  localStorage.removeItem(SETTINGS_KEY);
+  closeModal('settingsModal');
+  render();
+  toast('Settings cleared.', 'info');
+}
+
+/* ---------- GitHub Contents API ---------- */
+function b64encode(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  return btoa(bin);
+}
+function b64decode(b64) {
+  const bin = atob(String(b64 || '').replace(/\s/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+function contentsPath(s) {
+  const clean = (s.path || 'catalog.json').replace(/^\/+/, '');
+  return clean.split('/').map(encodeURIComponent).join('/');
+}
+function ghFetch(path, options) {
+  const s = state.settings;
+  const opts = options || {};
+  const headers = Object.assign({ 'Accept': 'application/vnd.github+json' }, opts.headers || {});
+  if (s.token) headers['Authorization'] = 'Bearer ' + s.token;
+  const url = 'https://api.github.com/repos/' + encodeURIComponent(s.owner) + '/' + encodeURIComponent(s.repo) + '/' + path;
+  return fetch(url, Object.assign({}, opts, { headers }));
+}
+async function ghError(res) {
+  let msg = 'HTTP ' + res.status;
+  try { const j = await res.json(); if (j && j.message) msg += ' — ' + j.message; } catch (_) {}
+  if (res.status === 401) msg += ' (check the token)';
+  if (res.status === 403) msg += ' (token needs Contents write access or rate limit hit)';
+  if (res.status === 404) msg += ' (check username, repo and branch)';
+  return msg;
+}
+async function loadCatalog(silent) {
+  const s = state.settings;
+  if (!s.owner || !s.repo) {
+    if (!silent) { toast('Add GitHub settings first. Showing the local draft.', 'warn'); openSettings(); }
+    return;
+  }
+  if (state.busy) return;
+  state.busy = true; render();
+  try {
+    const ref = encodeURIComponent(s.branch || 'main');
+    const res = await ghFetch('contents/' + contentsPath(s) + '?ref=' + ref);
+    if (res.status === 404) {
+      state.apps = [];
+      state.sha = null;
+      state.dirty = true;
+      state.loadedFromGitHub = true;
+      state.lastSync = new Date().toLocaleTimeString();
+      saveDraft(); render();
+      toast('catalog.json not found yet. Press Publish Live to Store to create it.', 'info');
+      return;
+    }
+    if (!res.ok) throw new Error(await ghError(res));
+    const data = await res.json();
+    const text = b64decode(data.content || '');
+    const parsed = JSON.parse(text || '{}');
+    state.apps = normalizeCatalog(parsed);
+    state.sha = data.sha || null;
+    state.dirty = false;
+    state.loadedFromGitHub = true;
+    state.lastSync = new Date().toLocaleTimeString();
+    saveDraft(); render();
+    toast('Loaded ' + state.apps.length + ' release' + (state.apps.length === 1 ? '' : 's') + ' from GitHub.', 'ok');
+  } catch (e) {
+    toast('Load failed: ' + e.message, 'err');
+  } finally {
+    state.busy = false; render();
+  }
+}
+async function publish() {
+  const s = state.settings;
+  if (!s.owner || !s.repo || !s.token) {
+    openSettings();
+    toast('Set GitHub username, repository and a Personal Access Token to publish.', 'warn');
+    return;
+  }
+  if (state.busy) return;
+  const invalid = state.apps.find(a => !a.name || !a.packageName);
+  if (invalid) { toast('Every release needs an App Name and a Package Name.', 'err'); return; }
+  state.busy = true; render();
+  try {
+    const branch = s.branch || 'main';
+    const ref = encodeURIComponent(branch);
+    const path = contentsPath(s);
+    const jsonText = JSON.stringify({ apps: state.apps.map(stripForCatalog) }, null, 2) + '\n';
+    const body = {
+      message: 'chore(catalog): publish ' + state.apps.length + ' release' + (state.apps.length === 1 ? '' : 's') + ' via Kinetix Admin',
+      content: b64encode(jsonText),
+      branch,
+    };
+    // Always read the latest sha so we never overwrite a concurrent commit silently.
+    const head = await ghFetch('contents/' + path + '?ref=' + ref);
+    if (head.ok) { const d = await head.json(); body.sha = d.sha; state.sha = d.sha; }
+    else if (head.status !== 404) throw new Error(await ghError(head));
+    let res = await ghFetch('contents/' + path, { method: 'PUT', body: JSON.stringify(body) });
+    if (res.status === 409 || res.status === 422) {
+      const fresh = await ghFetch('contents/' + path + '?ref=' + ref);
+      if (fresh.ok) {
+        const d = await fresh.json();
+        body.sha = d.sha;
+        res = await ghFetch('contents/' + path, { method: 'PUT', body: JSON.stringify(body) });
+      }
+    }
+    if (!res.ok) throw new Error(await ghError(res));
+    const out = await res.json();
+    state.sha = (out.content && out.content.sha) || state.sha;
+    state.dirty = false;
+    state.loadedFromGitHub = true;
+    state.lastSync = new Date().toLocaleTimeString();
+    saveDraft(); render();
+    toast('Published live to GitHub. Open the store app and tap Refresh Catalog.', 'ok');
+  } catch (e) {
+    toast('Publish failed: ' + e.message, 'err');
+  } finally {
+    state.busy = false; render();
+  }
+}
+function stripForCatalog(a) {
+  return {
+    id: a.id, name: a.name, packageName: a.packageName, version: a.version, versionCode: a.versionCode,
+    size: a.size, category: a.category, iconUrl: a.iconUrl, bannerUrl: a.bannerUrl, apkUrl: a.apkUrl,
+    sourceBadge: a.sourceBadge, modFeatures: a.modFeatures, changelog: a.changelog, updatedAt: a.updatedAt,
+    description: a.description, author: a.author, screenshots: a.screenshots, platform: 'Android',
+  };
+}
+
+/* ---------- Rendering ---------- */
+function render() {
+  const s = state.settings;
+  const connected = !!(s.owner && s.repo && s.token);
+  $('statTotal').textContent = String(state.apps.length);
+  $('statCats').textContent = String(new Set(state.apps.map(a => a.category)).size);
+  $('statRepo').textContent = s.owner && s.repo ? (s.owner + '/' + s.repo) : 'Not connected';
+  $('statSync').textContent = state.lastSync || (state.loadedFromGitHub ? 'Synced' : 'Local draft');
+  $('syncText').textContent = state.busy ? 'Syncing…' : state.dirty ? 'Unsaved changes' : (state.loadedFromGitHub ? 'Synced with GitHub' : 'Local draft');
+  $('syncDot').className = 'h-2 w-2 rounded-full ' + (state.busy ? 'bg-amber-500 animate-pulse' : state.dirty ? 'bg-amber-500' : connected && state.loadedFromGitHub ? 'bg-emerald-500' : 'bg-amber-500');
+  $('publishLabel').textContent = state.busy ? 'Publishing…' : 'Publish Live to Store';
+  $('publishBtn').disabled = state.busy;
+  $('loadBtn').disabled = state.busy;
+  renderCategoryFilters();
+  renderGrid();
+}
+function renderCategoryFilters() {
+  const counts = { All: state.apps.length };
+  CATEGORIES.forEach(c => { counts[c] = state.apps.filter(a => a.category === c).length; });
+  const cats = ['All', ...CATEGORIES].filter(c => c === 'All' || counts[c] > 0 || state.category === c);
+  $('categoryFilters').innerHTML = cats.map(c => {
+    const on = state.category === c;
+    return '<button onclick="setCategory(\'' + c + '\')" class="rounded-full px-3.5 py-1.5 text-xs font-bold transition ' +
+      (on ? 'bg-cherry text-white shadow-card' : 'border border-cherry/15 bg-white text-slate hover:bg-cherry-blush hover:text-cherry-dark') + '">' +
+      esc(c) + ' <span class="opacity-70">' + (counts[c] || 0) + '</span></button>';
+  }).join('');
+}
+function setCategory(c) { state.category = c; renderCategoryFilters(); renderGrid(); }
+function filteredApps() {
+  const q = state.search.trim().toLowerCase();
+  return state.apps.map((a, i) => ({ a, i })).filter(({ a }) => {
+    if (state.category !== 'All' && a.category !== state.category) return false;
+    if (!q) return true;
+    return [a.name, a.packageName, a.version, a.category, a.sourceBadge, (a.modFeatures || []).join(' ')].join(' ').toLowerCase().includes(q);
+  });
+}
+function iconBlock(a, sizeClass) {
+  const initial = (a.name || '?').trim().charAt(0).toUpperCase() || '?';
+  if (a.iconUrl) {
+    return '<div class="relative ' + sizeClass + ' shrink-0 overflow-hidden rounded-2xl border border-cherry/10 bg-cherry-blush">' +
+      '<img src="' + esc(a.iconUrl) + '" alt="" class="h-full w-full object-cover" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">' +
+      '<span style="display:none" class="absolute inset-0 flex items-center justify-center text-lg font-extrabold text-cherry">' + esc(initial) + '</span></div>';
+  }
+  return '<div class="flex ' + sizeClass + ' shrink-0 items-center justify-center rounded-2xl border border-cherry/10 bg-cherry-blush text-lg font-extrabold text-cherry">' + esc(initial) + '</div>';
+}
+function renderGrid() {
+  const wrap = $('gridWrap');
+  if (!state.apps.length) {
+    wrap.innerHTML =
+      '<div class="flex flex-col items-center justify-center rounded-3xl border border-dashed border-cherry/20 bg-porcelain px-6 py-16 text-center">' +
+        '<div class="flex h-20 w-20 items-center justify-center rounded-full bg-cherry-blush">' +
+          '<svg class="h-9 w-9 text-cherry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>' +
+        '</div>' +
+        '<h3 class="mt-4 text-xl font-extrabold">No Releases Published Yet</h3>' +
+        '<p class="mt-2 max-w-md text-sm text-slate">Add your first Android release, or import an APK / catalog.json. After publishing, the Kinetix Mods app shows these releases automatically.</p>' +
+        '<div class="mt-5 flex flex-wrap items-center justify-center gap-2">' +
+          '<button onclick="openForm(-1)" class="rounded-xl bg-cherry px-4 py-2.5 text-sm font-bold text-white hover:bg-cherry-dark">+ Add Release</button>' +
+          '<button onclick="openImport()" class="rounded-xl border border-cherry/20 bg-white px-4 py-2.5 text-sm font-semibold hover:bg-cherry-blush">Import APK / JSON</button>' +
+        '</div>' +
+      '</div>';
+    return;
+  }
+  const rows = filteredApps();
+  if (!rows.length) {
+    wrap.innerHTML = '<div class="rounded-3xl border border-dashed border-cherry/20 bg-porcelain px-6 py-14 text-center">' +
+      '<h3 class="text-lg font-extrabold">No releases match your filter</h3>' +
+      '<p class="mt-1 text-sm text-slate">Try another search or category.</p>' +
+      '<button onclick="resetFilters()" class="mt-4 rounded-xl border border-cherry/20 bg-white px-4 py-2 text-sm font-semibold hover:bg-cherry-blush">Clear filters</button></div>';
+    return;
+  }
+  wrap.innerHTML = '<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">' + rows.map(({ a, i }) => cardHtml(a, i)).join('') + '</div>';
+}
+function resetFilters() { state.search = ''; state.category = 'All'; $('searchInput').value = ''; renderCategoryFilters(); renderGrid(); }
+function cardHtml(a, i) {
+  const catClass = CATEGORY_STYLES[a.category] || 'bg-cherry-chip text-cherry-dark';
+  const features = (a.modFeatures || []).slice(0, 6).map(f =>
+    '<span class="rounded-full border border-cherry/15 bg-cherry-blush px-2.5 py-1 text-[11px] font-semibold text-cherry-dark">' + esc(f) + '</span>').join('');
+  const more = (a.modFeatures || []).length > 6 ? '<span class="text-[11px] font-semibold text-slate">+' + ((a.modFeatures || []).length - 6) + ' more</span>' : '';
+  const updated = a.updatedAt ? new Date(a.updatedAt) : null;
+  const updatedText = updated && !isNaN(updated.getTime()) ? updated.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+  return '<article class="flex flex-col overflow-hidden rounded-3xl border border-cherry/10 bg-white shadow-card transition hover:border-cherry/25">' +
+    (a.bannerUrl ? '<div class="h-24 w-full bg-cherry-blush"><img src="' + esc(a.bannerUrl) + '" alt="" class="h-full w-full object-cover" onerror="this.parentNode.style.display=\'none\'"></div>' : '') +
+    '<div class="flex flex-1 flex-col p-5">' +
+      '<div class="flex items-start gap-3">' +
+        iconBlock(a, 'h-14 w-14') +
+        '<div class="min-w-0 flex-1">' +
+          '<div class="flex items-start justify-between gap-2">' +
+            '<h3 class="truncate text-base font-extrabold" title="' + esc(a.name) + '">' + esc(a.name || 'Untitled Release') + '</h3>' +
+            '<span class="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ' + catClass + '">' + esc(a.category) + '</span>' +
+          '</div>' +
+          '<p class="truncate font-mono text-[11px] text-slate" title="' + esc(a.packageName) + '">' + esc(a.packageName || 'no package') + '</p>' +
+          '<p class="mt-1 text-xs font-semibold text-slate">v' + esc(a.version || '—') + (a.versionCode ? ' · code ' + esc(a.versionCode) : '') + (a.size ? ' · ' + esc(a.size) : '') + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="mt-3 flex flex-wrap items-center gap-2">' +
+        '<span class="inline-flex items-center gap-1 rounded-full border border-cherry/20 bg-white px-2.5 py-1 text-[11px] font-bold text-cherry-dark">' +
+          '<svg class="h-3 w-3 text-cherry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 13 4 4L19 7"/></svg>' + esc(a.sourceBadge || 'Official Build') + '</span>' +
+        '<span class="text-[11px] text-slate">Updated ' + esc(updatedText) + '</span>' +
+      '</div>' +
+      (features ? '<div class="mt-3 flex flex-wrap gap-1.5">' + features + more + '</div>' : '') +
+      (a.changelog ? '<p class="clamp-2 mt-3 text-xs leading-relaxed text-slate" title="' + esc(a.changelog) + '">' + esc(a.changelog) + '</p>' : '') +
+      '<div class="mt-auto flex flex-wrap items-center gap-2 pt-4">' +
+        '<button onclick="openForm(' + i + ')" class="rounded-lg border border-cherry/20 bg-white px-3 py-1.5 text-xs font-bold hover:bg-cherry-blush">Edit</button>' +
+        '<button onclick="duplicateApp(' + i + ')" class="rounded-lg border border-cherry/20 bg-white px-3 py-1.5 text-xs font-bold hover:bg-cherry-blush">Duplicate</button>' +
+        '<button onclick="deleteApp(' + i + ')" class="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50">Delete</button>' +
+        (a.apkUrl ? '<a href="' + esc(a.apkUrl) + '" target="_blank" rel="noopener" class="ml-auto inline-flex items-center gap-1 text-xs font-bold text-cherry hover:underline">APK <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17 17 7M8 7h9v9"/></svg></a>' : '') +
+      '</div>' +
+    '</div>' +
+  '</article>';
+}
+
+/* ---------- App form ---------- */
+function openForm(index) {
+  state.editingIndex = index;
+  state.tags = [];
+  const a = index >= 0 && state.apps[index] ? state.apps[index] : null;
+  $('formTitle').textContent = a ? 'Edit Android Release' : 'Add Android Release';
+  $('f-name').value = a ? a.name : '';
+  $('f-package').value = a ? a.packageName : '';
+  $('f-version').value = a ? a.version : '';
+  $('f-versionCode').value = a && a.versionCode ? a.versionCode : '';
+  $('f-size').value = a ? a.size : '';
+  $('f-category').value = a && CATEGORIES.includes(a.category) ? a.category : 'Games';
+  $('f-icon').value = a ? a.iconUrl : '';
+  $('f-banner').value = a ? a.bannerUrl : '';
+  $('f-shots').value = a ? (a.screenshots || []).join('\n') : '';
+  $('f-apk').value = a ? a.apkUrl : '';
+  $('f-source').value = a ? (a.sourceBadge || 'Official Build') : 'Official Build';
+  $('f-notes').value = a ? a.changelog : '';
+  $('f-tag-input').value = '';
+  state.tags = a ? [...(a.modFeatures || [])] : [];
+  $('formUpdatedAt').textContent = a && a.updatedAt ? 'Updated ' + a.updatedAt : 'updatedAt is set automatically on save';
+  renderTags();
+  openModal('formModal');
+  setTimeout(() => $('f-name').focus(), 60);
+}
+function renderTags() {
+  $('tagList').innerHTML = state.tags.length
+    ? state.tags.map((t, i) => '<button type="button" onclick="removeTag(' + i + ')" class="inline-flex items-center gap-1.5 rounded-full border border-cherry/20 bg-cherry-blush px-3 py-1.5 text-xs font-bold text-cherry-dark hover:bg-cherry-chip" title="Remove tag">' +
+        esc(t) + '<span class="text-cherry">×</span></button>').join('')
+    : '<span class="text-xs text-slate">No mod features yet.</span>';
+}
+function addTagFromInput() {
+  const input = $('f-tag-input');
+  const value = input.value.trim();
+  if (!value) return;
+  if (!state.tags.some(t => t.toLowerCase() === value.toLowerCase())) state.tags.push(value);
+  input.value = '';
+  input.focus();
+  renderTags();
+}
+function removeTag(i) { state.tags.splice(i, 1); renderTags(); }
+function saveForm() {
+  const name = $('f-name').value.trim();
+  const pkg = $('f-package').value.trim();
+  if (!name) { toast('App Name is required.', 'err'); $('f-name').focus(); return; }
+  if (!pkg) { toast('Package Name is required.', 'err'); $('f-package').focus(); return; }
+  if (!/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/.test(pkg)) { toast('Package Name looks invalid (example: com.spotify.music).', 'warn'); }
+  addTagFromInput();
+  const existing = state.editingIndex >= 0 ? state.apps[state.editingIndex] : null;
+  const now = new Date().toISOString();
+  const app = normalizeApp({
+    id: existing && existing.id ? existing.id : uniqueId(slugify(name), -1),
+    name: name,
+    packageName: pkg,
+    version: $('f-version').value.trim(),
+    versionCode: Number($('f-versionCode').value) || 0,
+    size: $('f-size').value.trim(),
+    category: $('f-category').value,
+    iconUrl: $('f-icon').value.trim(),
+    bannerUrl: $('f-banner').value.trim(),
+    screenshots: $('f-shots').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean),
+    apkUrl: $('f-apk').value.trim(),
+    sourceBadge: $('f-source').value.trim() || 'Official Build',
+    modFeatures: [...state.tags],
+    changelog: $('f-notes').value.trim(),
+    updatedAt: now,
+    description: existing ? existing.description : '',
+    author: existing ? existing.author : 'Aryan Raut',
+  });
+  app.updatedAt = now;
+  if (existing) state.apps[state.editingIndex] = app;
+  else state.apps.unshift(app);
+  state.dirty = true;
+  saveDraft();
+  closeModal('formModal');
+  render();
+  toast(existing ? 'Release updated. Publish to push it live.' : 'Release added. Publish to push it live.', 'ok');
+}
+function duplicateApp(i) {
+  const src = state.apps[i];
+  if (!src) return;
+  const copy = JSON.parse(JSON.stringify(src));
+  copy.id = uniqueId(slugify(src.name) + '-copy', -1);
+  copy.name = src.name + ' (Copy)';
+  copy.packageName = src.packageName;
+  copy.updatedAt = new Date().toISOString();
+  state.apps.splice(i + 1, 0, normalizeApp(copy));
+  state.dirty = true; saveDraft(); render();
+  toast('Duplicated “' + src.name + '”. Edit the copy before publishing.', 'ok');
+}
+function deleteApp(i) {
+  const a = state.apps[i];
+  if (!a) return;
+  if (!confirm('Delete “' + a.name + '” from the catalog?')) return;
+  state.apps.splice(i, 1);
+  state.dirty = true; saveDraft(); render();
+  toast('Deleted “' + a.name + '”. Publish to remove it from the store.', 'info');
+}
+
+/* ---------- Import ---------- */
+function openImport() { $('importLog').classList.add('hidden'); $('importLog').textContent = ''; openModal('importModal'); }
+function importLog(lines) {
+  const el = $('importLog');
+  el.classList.remove('hidden');
+  el.textContent = lines.join('\n');
+}
+async function handleImportFile(file) {
+  if (!file) return;
+  const name = file.name || '';
+  const lower = name.toLowerCase();
+  try {
+    if (lower.endsWith('.json')) {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      const incoming = normalizeCatalog(data);
+      if (!incoming.length) { importLog(['No apps found in ' + name + '. Expected {"apps": [...]} or an array.']); toast('No apps found in that JSON file.', 'warn'); return; }
+      let added = 0, updated = 0;
+      for (const raw of incoming) {
+        const app = normalizeApp(raw);
+        if (!app.id) app.id = uniqueId(slugify(app.name || app.packageName), -1);
+        if (!app.updatedAt) app.updatedAt = new Date().toISOString();
+        const byId = state.apps.findIndex(x => x.id === app.id);
+        const byPkg = app.packageName ? state.apps.findIndex(x => x.packageName && x.packageName.toLowerCase() === app.packageName.toLowerCase()) : -1;
+        const idx = byPkg >= 0 ? byPkg : byId;
+        if (idx >= 0) { app.id = state.apps[idx].id; state.apps[idx] = app; updated++; }
+        else { state.apps.unshift(app); added++; }
+      }
+      state.dirty = true; saveDraft(); render();
+      importLog(['Imported ' + incoming.length + ' app(s) from ' + name, 'Added: ' + added + ' · Updated: ' + updated]);
+      toast('Imported ' + incoming.length + ' app(s) from JSON.', 'ok');
+      return;
+    }
+    if (lower.endsWith('.apk')) {
+      importLog(['Reading ' + name + ' (' + formatBytes(file.size) + ')…']);
+      const meta = await parseApkFile(file);
+      const baseName = name.replace(/\.apk$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const appName = meta.label || baseName || 'Android App';
+      const version = meta.versionName || (baseName.match(/v?(\d+(?:\.\d+)+)/i) || [])[1] || '';
+      const app = normalizeApp({
+        id: uniqueId(slugify(appName), -1),
+        name: appName,
+        packageName: meta.packageName || '',
+        version: version,
+        versionCode: meta.versionCode || 0,
+        size: formatBytes(file.size),
+        category: 'Games',
+        apkUrl: '',
+        sourceBadge: 'Official Build',
+        modFeatures: [],
+        changelog: '',
+        updatedAt: new Date().toISOString(),
+      });
+      const existingIdx = app.packageName ? state.apps.findIndex(x => x.packageName && x.packageName.toLowerCase() === app.packageName.toLowerCase()) : -1;
+      if (existingIdx >= 0) { app.id = state.apps[existingIdx].id; state.apps[existingIdx] = app; }
+      else state.apps.unshift(app);
+      state.dirty = true; saveDraft(); render();
+      importLog([
+        'Imported APK: ' + appName,
+        'Package: ' + (app.packageName || '(not found)'),
+        'Version: ' + (app.version || '(not found)') + ' · Code: ' + (app.versionCode || '—'),
+        'Size: ' + app.size,
+        'Added to the catalog as a draft. Fill the download URL, category and mod features, then publish.',
+      ]);
+      closeModal('importModal');
+      openForm(state.apps.findIndex(x => x.id === app.id));
+      toast('APK imported. Review the details and save.', 'ok');
+      return;
+    }
+    toast('Choose an .apk or .json file.', 'warn');
+  } catch (e) {
+    importLog(['Import failed: ' + e.message]);
+    toast('Import failed: ' + e.message, 'err');
+  }
+}
+function formatBytes(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '';
+  if (bytes >= 1048576) return Math.max(1, Math.round(bytes / 1048576)) + ' MB';
+  return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+}
+
+/* Minimal binary AndroidManifest (AXML) reader for package, version and label. */
+function readAxmlStringPool(buf, dv, off) {
+  const u16 = o => dv.getUint16(o, true);
+  const u32 = o => dv.getUint32(o, true);
+  const count = u32(off + 8);
+  const flags = u32(off + 16);
+  const stringsStart = u32(off + 20);
+  const utf8 = (flags & 0x100) !== 0;
+  const base = off + stringsStart;
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    const so = base + u32(off + 28 + i * 4);
+    if (so < 0 || so >= buf.length) { out.push(''); continue; }
+    try {
+      if (utf8) {
+        let p = so;
+        let len = buf[p++]; if (len & 0x80) len = ((len & 0x7f) << 8) | buf[p++];
+        let byteLen = buf[p++]; if (byteLen & 0x80) byteLen = ((byteLen & 0x7f) << 8) | buf[p++];
+        out.push(new TextDecoder('utf-8').decode(buf.subarray(p, p + byteLen)));
+      } else {
+        let p = so;
+        let len = u16(p); p += 2;
+        if (len & 0x8000) { len = ((len & 0x7fff) << 16) | u16(p); p += 2; }
+        let s = '';
+        for (let k = 0; k < len; k++) { s += String.fromCharCode(u16(p)); p += 2; }
+        out.push(s);
+      }
+    } catch (_) { out.push(''); }
+  }
+  return out;
+}
+function parseAxml(buf) {
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  const u16 = o => dv.getUint16(o, true);
+  const u32 = o => dv.getUint32(o, true);
+  let off = 0;
+  let strings = [];
+  let resIds = [];
+  const result = { packageName: '', versionName: '', versionCode: 0, label: '' };
+  let manifestSeen = false;
+  while (off + 8 <= buf.length) {
+    const type = u16(off);
+    const size = u32(off + 4);
+    if (size < 8) break;
+    if (type === 0x0003) { off += u16(off + 2); continue; } // XML document header: children follow it
+    if (type === 0x0001) {
+      strings = readAxmlStringPool(buf, dv, off);
+    } else if (type === 0x0180) {
+      const n = Math.max(0, Math.floor((size - u16(off + 2)) / 4));
+      resIds = [];
+      for (let i = 0; i < n; i++) resIds.push(u32(off + u16(off + 2) + i * 4));
+    } else if (type === 0x0102) {
+      const nameIdx = u32(off + 20);
+      const elName = strings[nameIdx] || '';
+      const attrStart = u16(off + 24);
+      const attrSize = u16(off + 26);
+      const attrCount = u16(off + 28);
+      const attrsBase = off + 16 + attrStart;
+      const attrs = {};
+      for (let i = 0; i < attrCount; i++) {
+        const a = attrsBase + i * attrSize;
+        if (a + 20 > buf.length) break;
+        const aNameIdx = u32(a + 4);
+        const aName = strings[aNameIdx] || '';
+        const rawValue = u32(a + 8);
+        const dataType = buf[a + 15];
+        const data = u32(a + 16);
+        const resId = resIds[aNameIdx] || 0;
+        let strVal = '';
+        let intVal = 0;
+        if (dataType === 0x03) strVal = strings[data] || '';
+        else if (dataType === 0x01 && rawValue !== 0xffffffff && rawValue < strings.length) strVal = ''; // resource reference: not a literal
+        if (dataType === 0x10 || dataType === 0x11) intVal = data;
+        else if (dataType === 0x1f) intVal = data ? 1 : 0;
+        attrs[aName] = { name: aName, resId, strVal, intVal, dataType };
+      }
+      if (elName === 'manifest' && !manifestSeen) {
+        manifestSeen = true;
+        const pkg = attrs['package'];
+        if (pkg && pkg.strVal) result.packageName = pkg.strVal;
+        Object.values(attrs).forEach(at => {
+          if (at.resId === 0x0101021b || at.name === 'versionCode') result.versionCode = at.intVal || result.versionCode;
+          if (at.resId === 0x0101021c || at.name === 'versionName') result.versionName = at.strVal || result.versionName;
+        });
+      } else if (elName === 'application') {
+        Object.values(attrs).forEach(at => {
+          if ((at.resId === 0x01010001 || at.name === 'label') && at.strVal && !result.label) result.label = at.strVal;
+        });
+      }
+    }
+    off += size;
+  }
+  return result;
+}
+async function parseApkFile(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let meta = { packageName: '', versionName: '', versionCode: 0, label: '' };
+  try {
+    if (typeof JSZip === 'undefined') throw new Error('ZIP reader unavailable');
+    const zip = await JSZip.loadAsync(bytes);
+    const entry = zip.file('AndroidManifest.xml');
+    if (!entry) throw new Error('No AndroidManifest.xml in APK');
+    const manifest = await entry.async('uint8array');
+    meta = parseAxml(manifest);
+  } catch (err) {
+    // Fallback: scan manifest bytes for a package-like string.
+    try {
+      const zip = await JSZip.loadAsync(bytes);
+      const entry = zip.file('AndroidManifest.xml');
+      if (entry) {
+        const manifest = await entry.async('uint8array');
+        const text = new TextDecoder('utf-16le', { fatal: false }).decode(manifest) + new TextDecoder('utf-8', { fatal: false }).decode(manifest);
+        const pkg = text.match(/\b([a-z][a-z0-9_]+(?:\.[a-z][a-z0-9_]+){2,})\b/i);
+        if (pkg) meta.packageName = pkg[1];
+        const ver = text.match(/\b(\d+\.\d+(?:\.\d+)*)\b/);
+        if (ver) meta.versionName = ver[1];
+      }
+    } catch (_) { /* ignore */ }
+  }
+  return meta;
+}
+
+/* ---------- Export ---------- */
+function openExport() {
+  $('exportText').value = JSON.stringify({ apps: state.apps.map(stripForCatalog) }, null, 2) + '\n';
+  openModal('exportModal');
+}
+async function copyExport() {
+  try { await navigator.clipboard.writeText($('exportText').value); toast('JSON copied to clipboard.', 'ok'); }
+  catch (_) { $('exportText').select(); document.execCommand('copy'); toast('JSON copied.', 'ok'); }
+}
+function downloadExport() {
+  const blob = new Blob([$('exportText').value], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'catalog.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('Downloaded catalog.json.', 'ok');
+}
+
+/* ---------- Boot ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+  // Close modals on backdrop click
+  ['settingsModal', 'formModal', 'importModal', 'exportModal'].forEach(id => {
+    $(id).addEventListener('click', e => { if (e.target === $(id)) closeModal(id); });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') ['settingsModal', 'formModal', 'importModal', 'exportModal'].forEach(id => {
+      if (!$(id).classList.contains('hidden')) closeModal(id);
+    });
+  });
+  state.apps = loadDraft();
+  render();
+  if (state.settings.owner && state.settings.repo) loadCatalog(true);
+});
+</script>
+</body>
+</html>
