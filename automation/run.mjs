@@ -353,6 +353,14 @@ async function main() {
         continue;
       }
       const sidecar = await readSidecar(apkKey);
+      const hadDesc = !!String(sidecar.description || '').trim();
+      const hadFeatures = (Array.isArray(sidecar.modFeatures) && sidecar.modFeatures.length) ||
+        (typeof sidecar.modFeatures === 'string' && sidecar.modFeatures.trim());
+      const hadChangelog = !!String(sidecar.changelog || sidecar.releaseNotes || '').trim();
+      const hadShots = Array.isArray(sidecar.screenshots) ? sidecar.screenshots.length :
+        (typeof sidecar.screenshots === 'string' && sidecar.screenshots.trim());
+      const hadBanner = !!String(sidecar.banner || '').trim();
+      const hadIcon = !!String(sidecar.icon || '').trim();
       const bytes = await getInboxBytes(apkKey);
       if (!bytes.length) { log('  skip: empty file.'); continue; }
       const bundle = await parseApkBundle(new Uint8Array(bytes));
@@ -369,17 +377,13 @@ async function main() {
 
       // Auto-fetch public store listing (icon, screenshots, banner, description, Android version) from Google Play.
       const play = packageName ? await fetchPlayMeta(packageName) : null;
+      let playDescription = '';
       if (play) {
         log('  Play Store: ' + play.title + ' · ' + play.screenshots.length + ' screenshots' + (play.banner ? ' · banner' : ''));
-        if (!String(sidecar.icon || '').trim() && !sidecar.banner && play.icon) sidecar.icon = play.icon;
-        if (!String(sidecar.banner || '').trim() && play.banner) sidecar.banner = play.banner;
-        const existingShots = Array.isArray(sidecar.screenshots) ? sidecar.screenshots : (typeof sidecar.screenshots === 'string' ? sidecar.screenshots.split(/[\r\n,]+/) : []);
-        if (!existingShots.length && play.screenshots.length) sidecar.screenshots = play.screenshots.slice(0, 8);
-        if (!String(sidecar.description || '').trim() && play.description) sidecar.description = play.description;
-        if (!minSdk && play.androidVersion) {
-          const m = play.androidVersion.match(/(\d+(?:\.\d+)?)/);
-          if (m) { /* keep numeric minSdk from APK; Play gives version name only */ }
-        }
+        if (!hadIcon && play.icon) sidecar.icon = play.icon;
+        if (!hadBanner && play.banner) sidecar.banner = play.banner;
+        if (!hadShots && play.screenshots.length) sidecar.screenshots = play.screenshots.slice(0, 8);
+        if (!hadDesc && play.description) playDescription = play.description;
       }
 
       // Derive mod features from the file name when none are provided (best-effort).
@@ -401,10 +405,9 @@ async function main() {
       // Default changelog/description if still empty (after AI attempt below).
 
       // Optional AI auto-fill for missing text fields (needs GEMINI_API_KEY or OPENROUTER_API_KEY secret).
-      const needDesc = !String(sidecar.description || '').trim();
-      const needFeatures = !(Array.isArray(sidecar.modFeatures) && sidecar.modFeatures.length) &&
-        !(typeof sidecar.modFeatures === 'string' && sidecar.modFeatures.trim());
-      const needChangelog = !String(sidecar.changelog || sidecar.releaseNotes || '').trim();
+      const needDesc = !hadDesc;
+      const needFeatures = !hadFeatures;
+      const needChangelog = !hadChangelog;
       const hasKey = (AI_PROVIDER === 'openrouter' && OPENROUTER_API_KEY) ||
         (AI_PROVIDER !== 'openrouter' && GEMINI_API_KEY);
       if ((needDesc || needFeatures || needChangelog) && hasKey) {
@@ -510,6 +513,7 @@ async function main() {
         shotNo++;
       }
 
+      if (!String(sidecar.description || '').trim() && playDescription) sidecar.description = playDescription;
       if (!String(sidecar.description || '').trim()) sidecar.description = name + ' modded build v' + version + '.';
       if (!String(sidecar.changelog || sidecar.releaseNotes || '').trim()) sidecar.changelog = 'Modded build v' + version + '.';
 
