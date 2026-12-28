@@ -10,6 +10,12 @@ goes live without using the Admin Panel.
 > This pipeline does **not** download APKs from an1.com, liteapks.com, apkvision.org or
 > other mod sites. You add the APK files yourself (from your own builds or from sources
 > that allow redistribution). The pipeline only handles the upload and catalog work.
+>
+> For everything else it auto-fetches from the public Google Play listing by package name:
+> icon, screenshots, banner (header image), description and the minimum Android version.
+> Mod-specific details (mod features, changelog) come from the sidecar JSON or, if you add
+> a `GEMINI_API_KEY` / `OPENROUTER_API_KEY` secret, from AI. If Play has no listing (for
+> example a package not published on Play), those fields stay empty unless a sidecar fills them.
 
 ## How it works
 
