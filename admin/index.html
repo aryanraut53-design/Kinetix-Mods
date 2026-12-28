@@ -115,9 +115,8 @@
   <section class="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
     <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
       <div class="relative flex-1 sm:max-w-sm">
-        <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
         <input id="searchInput" type="search" placeholder="Search apps, packages, versions..." oninput="state.search = this.value; renderGrid()"
-          class="w-full rounded-xl border border-cherry/15 bg-white py-2.5 pl-10 pr-3 text-sm placeholder:text-slate/70" />
+          class="w-full rounded-xl border border-cherry/15 bg-white px-3.5 py-2.5 text-sm placeholder:text-slate/70" />
       </div>
       <div id="categoryFilters" class="flex flex-wrap gap-2"></div>
     </div>
@@ -143,11 +142,11 @@
 
 <!-- ============ SETTINGS MODAL ============ -->
 <div id="settingsModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 p-4">
-  <div class="w-full max-w-lg overflow-hidden rounded-3xl border border-cherry/15 bg-white shadow-2xl">
+  <div class="w-full max-w-xl overflow-hidden rounded-3xl border border-cherry/15 bg-white shadow-2xl">
     <div class="flex items-center justify-between border-b border-cherry/10 px-6 py-4">
       <div>
-        <h2 class="text-lg font-extrabold">GitHub Sync Settings</h2>
-        <p class="text-xs text-slate">Direct sync with the GitHub Contents API. Saved only in this browser.</p>
+        <h2 class="text-lg font-extrabold">Settings — GitHub &amp; AI</h2>
+        <p class="text-xs text-slate">GitHub sync (Contents API) and AI auto-fill keys. Saved only in this browser.</p>
       </div>
       <button onclick="closeModal('settingsModal')" class="rounded-lg p-2 text-slate hover:bg-cherry-blush" aria-label="Close">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -168,6 +167,26 @@
         <input id="s-token" type="password" autocomplete="off" placeholder="github_pat_..." class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 font-mono text-sm" />
         <span class="mt-1.5 block text-[11px] leading-relaxed text-slate">Needs <b>Contents: Read and write</b> permission on this repository (classic token: <code>repo</code> scope). The token is stored in localStorage and sent only to api.github.com.</span>
       </label>
+      <div class="rounded-2xl border border-cherry/15 bg-cherry-blush/60 p-4">
+        <p class="text-sm font-extrabold">AI Auto-Fill</p>
+        <p class="mt-0.5 text-[11px] leading-relaxed text-slate">Keys stay in this browser's localStorage and are sent only to Google Gemini or OpenRouter. Free OpenRouter models are listed live.</p>
+        <div class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label class="block sm:col-span-2"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Default AI Provider</span>
+            <select id="s-ai-provider" class="w-full rounded-xl border border-cherry/15 bg-white px-3.5 py-2.5 text-sm">
+              <option value="gemini">Google Gemini</option><option value="openrouter">OpenRouter (Free models)</option>
+            </select></label>
+          <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Gemini Model</span>
+            <select id="s-gemini-model" class="w-full rounded-xl border border-cherry/15 bg-white px-3.5 py-2.5 font-mono text-xs"></select></label>
+          <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Google Gemini API Key</span>
+            <input id="s-gemini-key" type="password" autocomplete="off" placeholder="AIza..." class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 font-mono text-sm" />
+            <span class="mt-1 block text-[11px] text-slate">Get a free key from <a class="font-semibold text-cherry underline" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.</span></label>
+          <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">OpenRouter Free Model</span>
+            <select id="s-or-model" class="w-full rounded-xl border border-cherry/15 bg-white px-3.5 py-2.5 font-mono text-xs"></select></label>
+          <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">OpenRouter API Key</span>
+            <input id="s-or-key" type="password" autocomplete="off" placeholder="sk-or-v1-..." class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 font-mono text-sm" />
+            <span class="mt-1 block text-[11px] text-slate">Get a free key from <a class="font-semibold text-cherry underline" href="https://openrouter.ai/keys" target="_blank" rel="noopener">OpenRouter Keys</a>. Only <code>:free</code> models are shown.</span></label>
+        </div>
+      </div>
       <div class="rounded-2xl border border-cherry/10 bg-cherry-blush/70 p-4 text-xs leading-relaxed text-cherry-dark">
         <b>Catalog endpoint used by the app:</b><br/>
         <code id="endpointPreview" class="break-all font-mono">https://raw.githubusercontent.com/aryanraut53-design/Kinetix-Mods/main/catalog.json</code>
@@ -196,6 +215,31 @@
       </button>
     </div>
     <div class="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+      <div class="rounded-2xl border border-cherry/15 bg-cherry-blush/60 p-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="flex items-start gap-2.5">
+            <span class="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-cherry text-white">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9l-5.6 1.9L12 16.5l-1.9-5.6L4.5 9l5.6-1.4L12 2zm7 12l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14zM5 15l.7 2 2 .7-2 .7L5 20.4l-.7-2-2-.7 2-.7L5 15z"/></svg>
+            </span>
+            <div>
+              <p class="text-sm font-extrabold">AI Auto-Fill <span class="ml-1 rounded-full border border-cherry/15 bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-cherry-dark">Gemini · OpenRouter Free</span></p>
+              <p class="text-[11px] text-slate">Describe the release. The selected AI model fills the fields below. Check values before saving.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="aiProvider" onchange="onAiProviderChange()" class="rounded-xl border border-cherry/20 bg-white px-2.5 py-2 text-xs font-semibold">
+              <option value="gemini">Google Gemini</option>
+              <option value="openrouter">OpenRouter (Free)</option>
+            </select>
+            <select id="aiModel" class="max-w-[220px] rounded-xl border border-cherry/20 bg-white px-2.5 py-2 font-mono text-xs"></select>
+          </div>
+        </div>
+        <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+          <textarea id="aiPrompt" rows="2" placeholder="e.g. Spotify Mod 9.0.50 with Premium unlocked, no ads, 92 MB, package com.spotify.music" class="flex-1 rounded-xl border border-cherry/15 bg-white px-3.5 py-2.5 text-sm"></textarea>
+          <button id="aiFillBtn" type="button" onclick="aiAutoFill()" class="inline-flex shrink-0 items-center justify-center rounded-xl bg-cherry px-4 py-2.5 text-sm font-bold text-white shadow-card hover:bg-cherry-dark transition disabled:opacity-60">Auto-Fill Fields</button>
+        </div>
+        <p id="aiStatus" class="mt-2 text-[11px] text-slate"></p>
+      </div>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">App Name *</span>
           <input id="f-name" placeholder="Spotify Mod" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" /></label>
@@ -309,7 +353,11 @@
    ============================================================ */
 const SETTINGS_KEY = 'kinetix_admin_settings_v1';
 const DRAFT_KEY = 'kinetix_admin_catalog_v1';
-const DEFAULT_SETTINGS = { owner: 'aryanraut53-design', repo: 'Kinetix-Mods', branch: 'main', path: 'catalog.json', token: '' };
+const DEFAULT_SETTINGS = {
+  owner: 'aryanraut53-design', repo: 'Kinetix-Mods', branch: 'main', path: 'catalog.json', token: '',
+  aiProvider: 'gemini', geminiKey: '', openRouterKey: '',
+  geminiModel: 'gemini-2.5-flash', openRouterModel: 'google/gemma-4-31b-it:free',
+};
 const CATEGORIES = ['Games', 'Tools', 'Entertainment', 'Widgets'];
 const CATEGORY_STYLES = {
   Games: 'bg-cherry text-white',
@@ -329,6 +377,8 @@ const state = {
   editingIndex: -1,
   tags: [],
   busy: false,
+  orFreeModels: [],
+  orModelsLoaded: false,
 };
 
 function $(id) { return document.getElementById(id); }
@@ -422,8 +472,12 @@ function openSettings() {
   $('s-branch').value = s.branch || 'main';
   $('s-path').value = s.path || 'catalog.json';
   $('s-token').value = s.token || '';
+  $('s-gemini-key').value = s.geminiKey || '';
+  $('s-or-key').value = s.openRouterKey || '';
+  refreshSettingsAiSelects();
   updateEndpointPreview();
   openModal('settingsModal');
+  if (!state.orModelsLoaded) loadOpenRouterFreeModels().then(refreshSettingsAiSelects);
 }
 function updateEndpointPreview() {
   const o = $('s-owner').value.trim() || '<user>';
@@ -442,13 +496,18 @@ function saveSettings() {
     branch: $('s-branch').value.trim() || 'main',
     path: $('s-path').value.trim().replace(/^\/+/, '') || 'catalog.json',
     token: $('s-token').value.trim(),
+    aiProvider: $('s-ai-provider').value === 'openrouter' ? 'openrouter' : 'gemini',
+    geminiKey: $('s-gemini-key').value.trim(),
+    openRouterKey: $('s-or-key').value.trim(),
+    geminiModel: $('s-gemini-model').value || DEFAULT_SETTINGS.geminiModel,
+    openRouterModel: $('s-or-model').value || DEFAULT_SETTINGS.openRouterModel,
   };
   state.settings = next;
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
   state.sha = null;
   closeModal('settingsModal');
   render();
-  toast('GitHub settings saved.', 'ok');
+  toast('Settings saved.', 'ok');
   if (next.owner && next.repo) loadCatalog();
 }
 function clearSettings() {
@@ -722,8 +781,13 @@ function openForm(index) {
   $('f-tag-input').value = '';
   state.tags = a ? [...(a.modFeatures || [])] : [];
   $('formUpdatedAt').textContent = a && a.updatedAt ? 'Updated ' + a.updatedAt : 'updatedAt is set automatically on save';
+  $('aiProvider').value = state.settings.aiProvider === 'openrouter' ? 'openrouter' : 'gemini';
+  $('aiPrompt').value = '';
+  $('aiFillBtn').disabled = false;
+  refreshFormAiProvider();
   renderTags();
   openModal('formModal');
+  if ($('aiProvider').value === 'openrouter' && !state.orModelsLoaded) loadOpenRouterFreeModels().then(refreshFormAiProvider);
   setTimeout(() => $('f-name').focus(), 60);
 }
 function renderTags() {
@@ -1001,6 +1065,207 @@ async function parseApkFile(file) {
     } catch (_) { /* ignore */ }
   }
   return meta;
+}
+
+/* ---------- AI Auto-Fill (Google Gemini + OpenRouter free models) ---------- */
+const GEMINI_MODEL_FALLBACK = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-flash-latest', 'gemini-pro-latest'];
+const OPENROUTER_FREE_FALLBACK = ['google/gemma-4-31b-it:free', 'z-ai/glm-5.3:free', 'nvidia/nemotron-3.5-lightning:free', 'google/gemma-4-26b-a4b-it:free', 'prime-intellect/intellect-4:free', 'liquid/lfm-3-1.7b:free'];
+const AI_SYSTEM_PROMPT = 'You fill one Android mod release entry for the Kinetix Mods catalog. Reply with ONE JSON object only. No markdown, no extra text.\nSchema: {"name": string (app name, e.g. "Spotify Mod"), "packageName": string (Android package, e.g. "com.spotify.music"), "version": string (version name, e.g. "9.0.50.1804"), "versionCode": integer, "size": string (file size like "92 MB"), "category": one of "Games", "Tools", "Entertainment", "Widgets", "sourceBadge": one of "Official Build", "Verified Release", "Community Build", "Beta Build", "modFeatures": array of 3 to 6 short feature tags (e.g. "Premium Unlocked", "No Ads"), "changelog": string (1 to 3 short sentences on what changed), "iconUrl": string, "bannerUrl": string, "apkUrl": string, "screenshots": array of strings}.\nRules: base values on the user text and on the real Android app it names. If the app is unknown, make the best reasonable guess for name, package, version, versionCode and size. Never invent image or download URLs: use only URLs that the user gave. Leave iconUrl, bannerUrl, apkUrl as empty strings and screenshots as an empty array when the user gave no URLs. category must be exactly one of the four allowed values. modFeatures must be short title-case tags. Write changelog in simple English.';
+
+function geminiModels() {
+  const list = GEMINI_MODEL_FALLBACK.slice();
+  const cur = state.settings.geminiModel || '';
+  if (cur && !list.includes(cur)) list.unshift(cur);
+  return list;
+}
+function openRouterFreeModels() {
+  const list = state.orFreeModels && state.orFreeModels.length ? state.orFreeModels.slice() : OPENROUTER_FREE_FALLBACK.slice();
+  const cur = state.settings.openRouterModel || '';
+  if (cur && !list.includes(cur)) list.unshift(cur);
+  return list;
+}
+async function loadOpenRouterFreeModels() {
+  if (state.orModelsLoaded) return state.orFreeModels;
+  try {
+    const res = await fetch('https://openrouter.ai/api/v1/models');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const free = (Array.isArray(data.data) ? data.data : [])
+      .map(m => String(m && m.id || ''))
+      .filter(id => id.endsWith(':free') && !id.startsWith('~'))
+      .sort();
+    if (free.length) { state.orFreeModels = free; state.orModelsLoaded = true; }
+  } catch (_) { /* keep fallback list */ }
+  return state.orFreeModels;
+}
+function fillSelect(sel, list, value) {
+  if (!sel) return;
+  sel.innerHTML = list.map(m => '<option value="' + esc(m) + '">' + esc(m) + '</option>').join('');
+  if (value && list.includes(value)) sel.value = value;
+}
+function refreshSettingsAiSelects() {
+  $('s-ai-provider').value = state.settings.aiProvider === 'openrouter' ? 'openrouter' : 'gemini';
+  fillSelect($('s-gemini-model'), geminiModels(), state.settings.geminiModel || GEMINI_MODEL_FALLBACK[0]);
+  fillSelect($('s-or-model'), openRouterFreeModels(), state.settings.openRouterModel || OPENROUTER_FREE_FALLBACK[0]);
+}
+function refreshFormAiProvider() {
+  const provider = $('aiProvider').value === 'openrouter' ? 'openrouter' : 'gemini';
+  if (provider === 'openrouter') fillSelect($('aiModel'), openRouterFreeModels(), state.settings.openRouterModel || OPENROUTER_FREE_FALLBACK[0]);
+  else fillSelect($('aiModel'), geminiModels(), state.settings.geminiModel || GEMINI_MODEL_FALLBACK[0]);
+  updateAiStatus();
+}
+function onAiProviderChange() { refreshFormAiProvider(); }
+function updateAiStatus(msg, kind) {
+  const el = $('aiStatus');
+  if (!el) return;
+  const provider = $('aiProvider').value === 'openrouter' ? 'openrouter' : 'gemini';
+  const key = provider === 'openrouter' ? (state.settings.openRouterKey || '') : (state.settings.geminiKey || '');
+  const name = provider === 'openrouter' ? 'OpenRouter' : 'Gemini';
+  if (!msg) {
+    el.className = 'mt-2 text-[11px] ' + (key ? 'text-slate' : 'font-semibold text-cherry-dark');
+    el.textContent = key
+      ? name + ' key saved. Describe the release and press Auto-Fill Fields.'
+      : name + ' API key is not saved yet. Open GitHub Settings and add the ' + name + ' key.';
+    return;
+  }
+  el.className = 'mt-2 text-[11px] ' + (kind === 'err' ? 'font-semibold text-red-700' : kind === 'ok' ? 'font-semibold text-emerald-700' : 'text-slate');
+  el.textContent = msg;
+}
+async function callGemini(prompt, model, key) {
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: AI_SYSTEM_PROMPT }] },
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.4, responseMimeType: 'application/json' },
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data.error && data.error.message) || ('Gemini error HTTP ' + res.status));
+  const cand = data.candidates && data.candidates[0];
+  const parts = (cand && cand.content && cand.content.parts) || [];
+  const text = parts.map(p => p && p.text || '').join('').trim();
+  if (!text) throw new Error((cand && cand.finishReason) ? ('Gemini returned no text (' + cand.finishReason + ').') : 'Gemini returned an empty answer.');
+  return text;
+}
+async function callOpenRouter(prompt, model, key, jsonMode) {
+  const body = {
+    model: model,
+    messages: [{ role: 'system', content: AI_SYSTEM_PROMPT }, { role: 'user', content: prompt }],
+    temperature: 0.4,
+  };
+  if (jsonMode !== false) body.response_format = { type: 'json_object' };
+  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + key,
+      'HTTP-Referer': location.origin || 'https://aryanraut53-design.github.io',
+      'X-Title': 'Kinetix Mods Admin',
+    },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (jsonMode !== false && res.status === 400) return callOpenRouter(prompt, model, key, false);
+    throw new Error((data.error && data.error.message) || ('OpenRouter error HTTP ' + res.status));
+  }
+  const choice = data.choices && data.choices[0] || {};
+  const text = String((choice.message && choice.message.content) || '').trim();
+  if (!text) throw new Error('OpenRouter model returned an empty answer. Try another free model.');
+  return text;
+}
+function parseAiJson(text) {
+  let t = String(text || '').trim();
+  t = t.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+  const start = t.indexOf('{');
+  const end = t.lastIndexOf('}');
+  if (start >= 0 && end > start) t = t.slice(start, end + 1);
+  try { return JSON.parse(t); }
+  catch (_) { throw new Error('AI reply was not valid JSON. Try again or pick another model.'); }
+}
+function applyAiResult(raw) {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  let n = 0;
+  const set = (id, val) => {
+    if (val === undefined || val === null) return;
+    const s = String(val).trim();
+    if (!s) return;
+    $(id).value = s;
+    n++;
+  };
+  set('f-name', r.name || r.appName || r.title);
+  set('f-package', r.packageName || r.package);
+  set('f-version', r.version || r.versionName);
+  const vc = Number(r.versionCode);
+  if (Number.isFinite(vc) && vc > 0) { $('f-versionCode').value = String(Math.round(vc)); n++; }
+  set('f-size', r.size || r.fileSize);
+  const cat = CATEGORIES.find(c => c.toLowerCase() === String(r.category || '').trim().toLowerCase());
+  if (cat) { $('f-category').value = cat; n++; }
+  set('f-source', r.sourceBadge || r.source);
+  set('f-notes', r.changelog || r.releaseNotes || r.notes);
+  set('f-icon', r.iconUrl);
+  set('f-banner', r.bannerUrl);
+  set('f-apk', r.apkUrl);
+  if (Array.isArray(r.screenshots)) {
+    const shots = r.screenshots.map(s => String(s).trim()).filter(Boolean);
+    if (shots.length) { $('f-shots').value = shots.join('\n'); n++; }
+  }
+  const feats = Array.isArray(r.modFeatures) ? r.modFeatures : (Array.isArray(r.features) ? r.features : []);
+  let added = 0;
+  feats.map(s => String(s).trim()).filter(Boolean).forEach(t => {
+    if (!state.tags.some(x => x.toLowerCase() === t.toLowerCase())) { state.tags.push(t); added++; }
+  });
+  if (added) { renderTags(); n += added; }
+  return n;
+}
+async function aiAutoFill() {
+  const prompt = $('aiPrompt').value.trim();
+  if (!prompt) {
+    toast('Describe the release first, for example: Spotify Mod 9.0.50 with Premium unlocked, 92 MB.', 'warn');
+    $('aiPrompt').focus();
+    return;
+  }
+  if (state.busy) return;
+  const provider = $('aiProvider').value === 'openrouter' ? 'openrouter' : 'gemini';
+  const model = $('aiModel').value;
+  const providerName = provider === 'openrouter' ? 'OpenRouter' : 'Gemini';
+  const key = provider === 'openrouter' ? (state.settings.openRouterKey || '').trim() : (state.settings.geminiKey || '').trim();
+  if (!key) {
+    updateAiStatus(providerName + ' API key is not saved yet. Open GitHub Settings, add the key, then try again.', 'err');
+    toast('Add your ' + providerName + ' API key in Settings first.', 'warn');
+    return;
+  }
+  const btn = $('aiFillBtn');
+  state.busy = true;
+  btn.disabled = true;
+  btn.textContent = 'Filling...';
+  updateAiStatus('Asking ' + providerName + ' · ' + model + ' ...', 'info');
+  try {
+    const typed = [];
+    if ($('f-name').value.trim()) typed.push('App name: ' + $('f-name').value.trim());
+    if ($('f-package').value.trim()) typed.push('Package: ' + $('f-package').value.trim());
+    const userPrompt = 'Release description from the admin:\n' + prompt + (typed.length ? '\n\nAlready typed in the form (keep or improve):\n' + typed.join('\n') : '');
+    const text = provider === 'openrouter'
+      ? await callOpenRouter(userPrompt, model, key)
+      : await callGemini(userPrompt, model, key);
+    const count = applyAiResult(parseAiJson(text));
+    if (count === 0) {
+      updateAiStatus('AI replied but no fields could be filled. Add more detail to the description.', 'err');
+    } else {
+      updateAiStatus('Filled ' + count + ' field' + (count === 1 ? '' : 's') + ' from ' + providerName + '. Check the values before saving.', 'ok');
+      toast('AI filled ' + count + ' field' + (count === 1 ? '' : 's') + '.', 'ok');
+    }
+  } catch (err) {
+    const msg = err && err.message ? err.message : String(err);
+    updateAiStatus('AI failed: ' + msg, 'err');
+    toast('AI fill failed: ' + msg, 'err');
+  } finally {
+    state.busy = false;
+    btn.disabled = false;
+    btn.textContent = 'Auto-Fill Fields';
+  }
 }
 
 /* ---------- Export ---------- */
