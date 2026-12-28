@@ -1,3 +1,37 @@
 {
-  "apps": []
+  "apps": [
+    {
+      "id": "earn-to-die-mod-menu",
+      "name": "Earn To Die MOD MENU",
+      "packageName": "com.notdoppler.earntodie2",
+      "version": "1.5.6",
+      "versionCode": 1005006,
+      "size": "",
+      "category": "Games",
+      "iconUrl": "https://www.apkmirror.com/wp-content/themes/APKMirror/ap_resize/ap_resize.php?src=https%3A%2F%2Fdownloadr2.apkmirror.com%2Fwp-content%2Fuploads%2F2025%2F07%2F70%2F688c00f73ccfb_com.notdoppler.earntodie2.png&w=192&h=192&q=100",
+      "bannerUrl": "",
+      "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/EarnToDie2_Modded_by_AryanRaut.apk",
+      "sourceBadge": "Official Build",
+      "modFeatures": [
+        "Mod Menu",
+        "All Vehicles Unlocked",
+        "Infinite Fuel",
+        "Infinite Boost",
+        "Speed Multiplier",
+        "God Mode"
+      ],
+      "changelog": "",
+      "updatedAt": "2026-12-28T18:01:19.602Z",
+      "description": "",
+      "author": "Aryan Raut",
+      "screenshots": [
+        "https://play-lh.googleusercontent.com/ISIsXulU5rWWd5Nqe6vJHH2cJUTNZRsv2ZO1ZI5rlCQqUrmjS7VCN1P0RDpz3JBX5TqrD9Ur3LhtrMfjuOFu2A=w1052-h592-rw",
+        "https://play-lh.googleusercontent.com/T2z5xxvtfSvdyagtISjsOzSS-KIdPRVNPBxMKL8nGz9tG87gG6oBvOcCqwwu8inl0EZ4OrR4cwIM5dZNeTEN=w1052-h592-rw",
+        "https://play-lh.googleusercontent.com/butr_JwKyBItEH7DHHDUAWAnDlmR5YC6Zz6Hz54zAdNfZX3pLx8RwB0CphOG1Yr2sE3swVtthUhMvGZSSLf14g=w1052-h592-rw",
+        "https://play-lh.googleusercontent.com/dsaLJ1liyxqNUybTlXYYOr8V2rQAWVQqwitny3Mc_cxDSZOxgicgBK5WSn8mVkGXdyCefA2-8fBmh-5WbWQd=w1052-h592-rw",
+        "https://play-lh.googleusercontent.com/cNXajxG7MQDPvcc-e2d31WpcxeAzrfhKlDGccz-JX-_CNaMTcr0cEcwKtem9tUA39-fuxgCDCzhAct8aRGMT=w1052-h592-rw"
+      ],
+      "platform": "Android"
+    }
+  ]
 }
