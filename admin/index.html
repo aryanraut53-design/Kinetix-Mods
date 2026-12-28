@@ -1114,7 +1114,13 @@ function refreshFormAiProvider() {
   else fillSelect($('aiModel'), geminiModels(), state.settings.geminiModel || GEMINI_MODEL_FALLBACK[0]);
   updateAiStatus();
 }
-function onAiProviderChange() { refreshFormAiProvider(); }
+function onAiProviderChange() {
+  refreshFormAiProvider();
+  if ($('aiProvider').value === 'openrouter' && !state.orModelsLoaded) {
+    updateAiStatus('Loading free OpenRouter models...', 'info');
+    loadOpenRouterFreeModels().then(() => { if (!$('formModal').classList.contains('hidden')) refreshFormAiProvider(); });
+  }
+}
 function updateAiStatus(msg, kind) {
   const el = $('aiStatus');
   if (!el) return;
