@@ -1214,8 +1214,9 @@ async function callOpenRouter(prompt, model, key, jsonMode) {
   return text;
 }
 function openRouterCandidates(model) {
-  const list = [model];
-  openRouterFreeModels().forEach(m => { if (!list.includes(m)) list.push(m); });
+  const free = openRouterFreeModels();
+  const list = [];
+  [model, ...OPENROUTER_FREE_FALLBACK, ...free].forEach(m => { if (m && !list.includes(m)) list.push(m); });
   return list.slice(0, 4);
 }
 function parseAiJson(text) {
