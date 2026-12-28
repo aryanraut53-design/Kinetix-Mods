@@ -1,0 +1,13 @@
+{
+  "owner": "aryanraut53-design",
+  "repo": "Kinetix-Mods",
+  "branch": "main",
+  "catalogPath": "catalog.json",
+  "publicBaseUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev",
+  "inboxPrefix": "inbox/",
+  "defaults": {
+    "sourceBadge": "Modded Build",
+    "author": "Aryan Raut",
+    "category": "Tools"
+  }
+}

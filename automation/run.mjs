@@ -1,0 +1,412 @@
+#!/usr/bin/env node
+// Kinetix Mods: publish APK files dropped into the Cloudflare R2 inbox/ folder to the GitHub catalog.
+// Flow: list inbox/ -> parse APK (name, package, version, icon, category) -> put assets to R2 ->
+// upsert the release in catalog.json on GitHub -> delete the processed inbox objects.
+import { readFileSync, appendFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import {
+  S3Client, ListObjectsV2Command, GetObjectCommand, PutObjectCommand, DeleteObjectsCommand, HeadObjectCommand,
+} from '@aws-sdk/client-s3';
+import { parseApkBundle, detectCategory } from './apk_meta.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const CATEGORIES = ['Games', 'Tools', 'Entertainment', 'Widgets'];
+const MAX_APK_MB = Number(process.env.MAX_APK_MB || 250);
+const DRY_RUN = /^(1|true|yes)$/i.test(process.env.DRY_RUN || '');
+const logLines = [];
+function log(msg) { const line = String(msg); logLines.push(line); console.log(line); }
+function writeSummary() {
+  if (!process.env.GITHUB_STEP_SUMMARY) return;
+  try { appendFileSync(process.env.GITHUB_STEP_SUMMARY, logLines.join('\n') + '\n'); } catch (_) { /* ignore */ }
+}
+
+function loadConfig() {
+  const cfg = JSON.parse(readFileSync(join(HERE, 'config.json'), 'utf8'));
+  if (process.env.GITHUB_REPOSITORY) {
+    const [owner, repo] = process.env.GITHUB_REPOSITORY.split('/');
+    if (owner && repo) { cfg.owner = owner; cfg.repo = repo; }
+  }
+  if (process.env.PUBLIC_BASE_URL) cfg.publicBaseUrl = process.env.PUBLIC_BASE_URL;
+  if (process.env.CATALOG_PATH) cfg.catalogPath = process.env.CATALOG_PATH;
+  if (process.env.INBOX_PREFIX) cfg.inboxPrefix = process.env.INBOX_PREFIX;
+  return cfg;
+}
+
+function slugify(s) {
+  return String(s || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'release';
+}
+function maskToken(t) { return t ? t.slice(0, 4) + '…' : ''; }
+function encodeKey(key) { return String(key).split('/').map(encodeURIComponent).join('/'); }
+function publicUrl(base, key) { return String(base).replace(/\/+$/, '') + '/' + encodeKey(key); }
+function formatSize(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '';
+  if (bytes >= 1024 * 1024 * 1024) return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+  if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+}
+function extOf(key, fallback) {
+  const m = String(key || '').toLowerCase().match(/\.([a-z0-9]{2,5})$/);
+  return m ? m[1] : fallback;
+}
+function contentTypeFor(key) {
+  const e = extOf(key, '');
+  if (e === 'apk') return 'application/vnd.android.package-archive';
+  if (e === 'png') return 'image/png';
+  if (e === 'webp') return 'image/webp';
+  if (e === 'jpg' || e === 'jpeg') return 'image/jpeg';
+  if (e === 'gif') return 'image/gif';
+  return 'application/octet-stream';
+}
+function baseName(key) {
+  const last = String(key).split('/').pop() || '';
+  return last.replace(/\.apk$/i, '').replace(/[._-]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function sidecarKeyFor(apkKey) { return apkKey.replace(/\.apk$/i, '.json'); }
+function isHttp(s) { return /^https?:\/\//i.test(String(s || '').trim()); }
+
+async function streamToBytes(body) {
+  if (!body) return Buffer.alloc(0);
+  if (typeof body.transformToByteArray === 'function') return Buffer.from(await body.transformToByteArray());
+  const chunks = [];
+  for await (const c of body) chunks.push(Buffer.from(c));
+  return Buffer.concat(chunks);
+}
+
+async function bodyText(res) {
+  try { return await res.text(); } catch (_) { return ''; }
+}
+async function ghError(res) {
+  let msg = 'HTTP ' + res.status;
+  try { const j = JSON.parse(await bodyText(res)); if (j && j.message) msg += ' — ' + j.message; } catch (_) {}
+  return msg;
+}
+
+function makeGitHub(cfg) {
+  const apiBase = (process.env.GITHUB_API_BASE || 'https://api.github.com').replace(/\/+$/, '');
+  const token = (process.env.GITHUB_TOKEN || '').trim();
+  const repoBase = apiBase + '/repos/' + encodeURIComponent(cfg.owner) + '/' + encodeURIComponent(cfg.repo);
+  const catPath = String(cfg.catalogPath || 'catalog.json').replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
+  const headers = { Accept: 'application/vnd.github+json' };
+  if (token) headers.Authorization = 'Bearer ' + token;
+
+  async function readCatalog() {
+    const res = await fetch(repoBase + '/contents/' + catPath + '?ref=' + encodeURIComponent(cfg.branch), { headers });
+    if (res.status === 404) return { data: { apps: [] }, sha: null };
+    if (!res.ok) throw new Error('GitHub read failed: ' + await ghError(res));
+    const j = await res.json();
+    const text = Buffer.from(String(j.content || '').replace(/\s/g, ''), 'base64').toString('utf8');
+    const parsed = JSON.parse(text || '{}');
+    const apps = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.apps) ? parsed.apps : []);
+    return { data: { ...(Array.isArray(parsed) ? {} : parsed), apps }, sha: j.sha || null };
+  }
+  async function writeCatalog(apps, sha, message) {
+    const text = JSON.stringify({ apps }, null, 2) + '\n';
+    const body = { message, content: Buffer.from(text, 'utf8').toString('base64'), branch: cfg.branch };
+    if (sha) body.sha = sha;
+    const res = await fetch(repoBase + '/contents/' + catPath, {
+      method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    if (!res.ok) { const err = new Error('GitHub write failed: ' + await ghError(res)); err.status = res.status; throw err; }
+    return res.json();
+  }
+  return { readCatalog, writeCatalog, token };
+}
+
+function upsertApp(apps, incoming, existing) {
+  if (existing) {
+    const keep = (k) => existing[k] !== undefined && existing[k] !== null && existing[k] !== '' &&
+      !(Array.isArray(existing[k]) && !existing[k].length);
+    const merged = { ...existing };
+    for (const k of ['name', 'packageName', 'version', 'versionCode', 'size', 'iconUrl', 'apkUrl', 'updatedAt', 'platform']) {
+      if (incoming[k] !== undefined && incoming[k] !== '' && incoming[k] !== null) merged[k] = incoming[k];
+    }
+    for (const k of ['category', 'sourceBadge', 'author', 'modFeatures', 'changelog', 'description', 'bannerUrl', 'screenshots']) {
+      if (incoming[k] !== undefined && incoming[k] !== null && incoming[k] !== '' &&
+        !(Array.isArray(incoming[k]) && !incoming[k].length)) merged[k] = incoming[k];
+      else if (keep(k)) merged[k] = existing[k];
+    }
+    merged.id = existing.id;
+    return merged;
+  }
+  return incoming;
+}
+function uniqueId(base, apps) {
+  let id = base; let n = 2;
+  while (apps.some(a => a.id === id)) { id = base + '-' + n; n++; }
+  return id;
+}
+
+async function main() {
+  const cfg = loadConfig();
+  const inboxPrefix = cfg.inboxPrefix || 'inbox/';
+  const bucket = (process.env.R2_BUCKET || '').trim();
+  const account = (process.env.R2_ACCOUNT_ID || '').trim();
+  const accessKey = (process.env.R2_ACCESS_KEY_ID || '').trim();
+  const secretKey = (process.env.R2_SECRET_ACCESS_KEY || '').trim();
+  const endpoint = (process.env.R2_ENDPOINT || (account ? 'https://' + account + '.r2.cloudflarestorage.com' : '')).replace(/\/+$/, '');
+  const ghToken = (process.env.GITHUB_TOKEN || '').trim();
+
+  log('Kinetix R2 inbox auto-release' + (DRY_RUN ? ' [DRY RUN]' : ''));
+  log('Repo: ' + cfg.owner + '/' + cfg.repo + '@' + cfg.branch + ' · catalog: ' + cfg.catalogPath);
+  log('Public URL base: ' + cfg.publicBaseUrl);
+
+  const missing = [];
+  if (!bucket) missing.push('R2_BUCKET');
+  if (!endpoint) missing.push('R2_ACCOUNT_ID (or R2_ENDPOINT)');
+  if (!accessKey) missing.push('R2_ACCESS_KEY_ID');
+  if (!secretKey) missing.push('R2_SECRET_ACCESS_KEY');
+  if (!ghToken) missing.push('GITHUB_TOKEN');
+  if (missing.length) {
+    log('Missing settings: ' + missing.join(', '));
+    if (!DRY_RUN) { writeSummary(); process.exit(1); }
+  }
+
+  const s3 = new S3Client({
+    region: 'auto',
+    endpoint: endpoint || 'http://127.0.0.1:9',
+    forcePathStyle: true,
+    credentials: { accessKeyId: accessKey || 'dry', secretAccessKey: secretKey || 'dry' },
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
+  });
+  const gh = makeGitHub(cfg);
+
+  // 1. List inbox/
+  const objects = [];
+  let token;
+  do {
+    const out = await s3.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: inboxPrefix, ContinuationToken: token }));
+    for (const o of out.Contents || []) if (o.Key && o.Key !== inboxPrefix && !o.Key.endsWith('/')) objects.push(o);
+    token = out.IsTruncated ? out.NextContinuationToken : undefined;
+  } while (token);
+  const keys = objects.map(o => o.Key);
+  const sizeByKey = new Map(objects.map(o => [o.Key, o.Size || 0]));
+  log('Inbox objects: ' + keys.length);
+
+  const apkKeys = keys.filter(k => /\.apk$/i.test(k)).sort();
+  if (!apkKeys.length) { log('No .apk files in ' + inboxPrefix + ' — nothing to publish.'); writeSummary(); return; }
+
+  async function getInboxBytes(key) {
+    const res = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+    return streamToBytes(res.Body);
+  }
+  async function putObject(key, bytes, cacheControl) {
+    if (DRY_RUN) { log('  [dry] put ' + key + ' (' + formatSize(bytes.length) + ')'); return; }
+    await s3.send(new PutObjectCommand({
+      Bucket: bucket, Key: key, Body: bytes, ContentType: contentTypeFor(key),
+      CacheControl: cacheControl || 'public, max-age=31536000',
+    }));
+    log('  put ' + key + ' (' + formatSize(bytes.length) + ')');
+  }
+  async function readSidecar(apkKey) {
+    const sk = sidecarKeyFor(apkKey);
+    if (!keys.includes(sk)) return {};
+    try {
+      const bytes = await getInboxBytes(sk);
+      const j = JSON.parse(bytes.toString('utf8'));
+      return j && typeof j === 'object' ? j : {};
+    } catch (e) {
+      log('  sidecar ' + sk + ' is not valid JSON: ' + e.message);
+      return {};
+    }
+  }
+
+  const usedKeys = new Set();
+  const pending = []; // { app, apkKey, assetPuts:[{key,bytes}], cleanupKeys:[] }
+  let catalog = null;
+  let catalogSha = null;
+
+  for (const apkKey of apkKeys) {
+    log('\nAPK: ' + apkKey);
+    try {
+      const declaredSize = sizeByKey.get(apkKey) || 0;
+      if (declaredSize > MAX_APK_MB * 1024 * 1024) {
+        log('  skip: ' + formatSize(declaredSize) + ' is larger than the ' + MAX_APK_MB + ' MB limit (MAX_APK_MB).');
+        continue;
+      }
+      const sidecar = await readSidecar(apkKey);
+      const bytes = await getInboxBytes(apkKey);
+      if (!bytes.length) { log('  skip: empty file.'); continue; }
+      const bundle = await parseApkBundle(new Uint8Array(bytes));
+      const meta = bundle.meta || {};
+      const detected = detectCategory(meta, apkKey, bundle.gameEngine);
+
+      const name = String(sidecar.name || meta.label || baseName(apkKey) || 'Android App').trim();
+      const packageName = String(sidecar.packageName || meta.packageName || '').trim();
+      if (!packageName) { log('  skip: no package name found in the APK or sidecar.'); continue; }
+      const version = String(sidecar.version || meta.versionName || (baseName(apkKey).match(/v?(\d+(?:\.\d+)+)/i) || [])[1] || '1.0').trim();
+      const versionCode = Number.isFinite(Number(sidecar.versionCode)) && Number(sidecar.versionCode) > 0
+        ? Number(sidecar.versionCode) : (Number(meta.versionCode) || 0);
+      const category = CATEGORIES.includes(sidecar.category) ? sidecar.category : detected.category;
+      const now = new Date().toISOString();
+
+      // Load the catalog once, after the first APK parsed fine.
+      if (!catalog) {
+        const cur = await gh.readCatalog();
+        catalog = cur.data;
+        catalogSha = cur.sha;
+      }
+      const existingIdx = catalog.apps.findIndex(a => String(a.packageName || '').toLowerCase() === packageName.toLowerCase());
+      const existing = existingIdx >= 0 ? catalog.apps[existingIdx] : null;
+      const id = existing && existing.id ? existing.id : (sidecar.id ? slugify(sidecar.id)
+        : uniqueId(slugify(name), catalog.apps));
+
+      log('  name: ' + name + ' · package: ' + packageName + ' · version: ' + version + ' (' + versionCode + ')');
+      log('  category: ' + category + ' · ' + formatSize(bytes.length) + ' · ' + (existing ? 'updating ' + existing.id : 'new release ' + id));
+
+      const assetPuts = [];
+      const cleanup = [apkKey, sidecarKeyFor(apkKey)];
+      // APK
+      const apkObjectKey = 'apks/' + id + '.apk';
+      assetPuts.push({ key: apkObjectKey, bytes, cache: 'public, max-age=604800' });
+
+      // Icon: sidecar.icon (URL or inbox key) > APK icon
+      let iconUrl = '';
+      const iconSpec = sidecar.icon;
+      if (isHttp(iconSpec)) iconUrl = String(iconSpec).trim();
+      else if (iconSpec) {
+        const ik = resolveInboxAttachment(iconSpec, inboxPrefix);
+        if (keys.includes(ik)) {
+          const ib = await getInboxBytes(ik);
+          const ext = extOf(ik, 'png');
+          const iconKey = 'icons/' + id + '.' + ext;
+          assetPuts.push({ key: iconKey, bytes: ib });
+          cleanup.push(ik);
+          iconUrl = publicUrl(cfg.publicBaseUrl, iconKey);
+        } else log('  warn: sidecar icon ' + ik + ' is not in ' + inboxPrefix);
+      }
+      if (!iconUrl && bundle.icon && bundle.icon.bytes && bundle.icon.bytes.length) {
+        const iconKey = 'icons/' + id + '.' + (bundle.icon.ext || 'png');
+        assetPuts.push({ key: iconKey, bytes: Buffer.from(bundle.icon.bytes) });
+        iconUrl = publicUrl(cfg.publicBaseUrl, iconKey);
+        log('  icon from APK: ' + bundle.icon.name);
+      }
+
+      // Banner
+      let bannerUrl = '';
+      if (isHttp(sidecar.banner)) bannerUrl = String(sidecar.banner).trim();
+      else if (sidecar.banner) {
+        const bk = resolveInboxAttachment(sidecar.banner, inboxPrefix);
+        if (keys.includes(bk)) {
+          const bb = await getInboxBytes(bk);
+          const bannerKey = 'banners/' + id + '.' + extOf(bk, 'png');
+          assetPuts.push({ key: bannerKey, bytes: bb });
+          cleanup.push(bk);
+          bannerUrl = publicUrl(cfg.publicBaseUrl, bannerKey);
+        } else log('  warn: sidecar banner ' + bk + ' is not in ' + inboxPrefix);
+      }
+
+      // Screenshots: URLs stay as-is; inbox keys upload to screenshots/<id>-<n>.<ext>
+      const screenshots = [];
+      const rawShots = Array.isArray(sidecar.screenshots) ? sidecar.screenshots
+        : (typeof sidecar.screenshots === 'string' ? sidecar.screenshots.split(/[\r\n,]+/) : []);
+      let shotNo = 1;
+      for (const raw of rawShots) {
+        const s = String(raw || '').trim();
+        if (!s) continue;
+        if (isHttp(s)) { screenshots.push(s); continue; }
+        const sk = resolveInboxAttachment(s, inboxPrefix);
+        if (!keys.includes(sk)) { log('  warn: screenshot ' + sk + ' is not in ' + inboxPrefix); continue; }
+        const sb = await getInboxBytes(sk);
+        const shotKey = 'screenshots/' + id + '-' + shotNo + '.' + extOf(sk, 'png');
+        assetPuts.push({ key: shotKey, bytes: sb });
+        cleanup.push(sk);
+        screenshots.push(publicUrl(cfg.publicBaseUrl, shotKey));
+        shotNo++;
+      }
+
+      const modFeatures = Array.isArray(sidecar.modFeatures) ? sidecar.modFeatures.map(s => String(s).trim()).filter(Boolean)
+        : (typeof sidecar.modFeatures === 'string' ? sidecar.modFeatures.split(',').map(s => s.trim()).filter(Boolean) : []);
+
+      const incoming = {
+        id,
+        name,
+        packageName,
+        version,
+        versionCode,
+        size: formatSize(bytes.length),
+        category,
+        iconUrl,
+        bannerUrl,
+        apkUrl: publicUrl(cfg.publicBaseUrl, apkObjectKey),
+        sourceBadge: String(sidecar.sourceBadge || (existing && existing.sourceBadge) || cfg.defaults.sourceBadge || 'Modded Build').trim(),
+        modFeatures,
+        changelog: String(sidecar.changelog || sidecar.releaseNotes || (existing && existing.changelog) || '').trim(),
+        updatedAt: now,
+        description: String(sidecar.description || (existing && existing.description) || '').trim(),
+        author: String(sidecar.author || (existing && existing.author) || cfg.defaults.author || 'Aryan Raut').trim(),
+        screenshots,
+        platform: 'Android',
+      };
+      const app = upsertApp(catalog.apps, incoming, existing);
+      if (existingIdx >= 0) catalog.apps[existingIdx] = app; else catalog.apps.unshift(app);
+
+      pending.push({ app, apkKey, assetPuts, cleanup, isNew: !existing });
+      cleanup.forEach(k => usedKeys.add(k));
+    } catch (e) {
+      log('  ERROR on ' + apkKey + ': ' + e.message + ' (left in inbox for the next run)');
+    }
+  }
+
+  if (!pending.length) { log('\nNothing to publish.'); writeSummary(); return; }
+
+  // 2. Put assets to R2. Only delete inbox objects after the catalog commit succeeds.
+  log('\nUploading ' + pending.length + ' release(s) to R2' + (DRY_RUN ? ' [dry]' : '') + '…');
+  for (const p of pending) {
+    for (const a of p.assetPuts) await putObject(a.key, a.bytes, a.cache);
+  }
+
+  // 3. Commit catalog.json (retry once on a concurrent edit).
+  if (DRY_RUN) {
+    log('\n[dry] catalog.json would be written with ' + catalog.apps.length + ' release(s):');
+    for (const p of pending) log('  ' + (p.isNew ? '+' : '~') + ' ' + p.app.id + ' · ' + p.app.name + ' · ' + p.app.version);
+  } else {
+    const titles = pending.map(p => p.app.name).join(', ');
+    const message = 'chore(catalog): auto-release ' + pending.map(p => p.app.name + ' ' + p.app.version).join(', ').slice(0, 120);
+    try {
+      await gh.writeCatalog(catalog.apps, catalogSha, message);
+    } catch (e) {
+      if (e.status === 409 || e.status === 422) {
+        log('  catalog changed while running — re-reading and re-applying…');
+        const fresh = await gh.readCatalog();
+        for (const p of pending) {
+          const i = fresh.data.apps.findIndex(a => a.id === p.app.id ||
+            String(a.packageName || '').toLowerCase() === String(p.app.packageName || '').toLowerCase());
+          if (i >= 0) p.app = upsertApp(fresh.data.apps, p.app, fresh.data.apps[i]);
+          if (i >= 0) fresh.data.apps[i] = p.app; else fresh.data.apps.unshift(p.app);
+        }
+        await gh.writeCatalog(fresh.data.apps, fresh.sha, message);
+      } else throw e;
+    }
+    log('  catalog.json written: ' + pending.map(p => p.app.name + ' ' + p.app.version).join(', '));
+
+    // 4. Delete processed inbox objects.
+    const del = [...usedKeys].filter(k => keys.includes(k));
+    if (del.length) {
+      await s3.send(new DeleteObjectsCommand({
+        Bucket: bucket,
+        Delete: { Objects: del.map(k => ({ Key: k })), Quiet: true },
+      }));
+      log('  removed from ' + inboxPrefix + ': ' + del.length + ' file(s)');
+    }
+  }
+
+  log('\nDone. Published ' + pending.length + ' release(s).');
+  writeSummary();
+}
+
+/** Turns "shot1.png" or "inbox/shot1.png" into an inbox object key. */
+function resolveInboxAttachment(spec, inboxPrefix) {
+  let s = String(spec || '').trim().replace(/\\/g, '/').replace(/^\.\//, '').replace(/^\/+/, '');
+  if (s.startsWith(inboxPrefix)) return s;
+  return inboxPrefix + s;
+}
+
+main().catch(async (e) => {
+  log('\nFAILED: ' + (e && e.message ? e.message : String(e)));
+  if (e && e.name === 'CredentialsProviderError') log('Check the R2 secrets: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET.');
+  if (e && /getaddrinfo|ENOTFOUND|ECONNREFUSED|fetch failed/i.test(String(e.message))) log('Network or endpoint error. Check R2_ACCOUNT_ID / R2_ENDPOINT and that the bucket exists.');
+  writeSummary();
+  process.exit(1);
+});
