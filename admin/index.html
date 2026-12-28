@@ -356,7 +356,7 @@ const DRAFT_KEY = 'kinetix_admin_catalog_v1';
 const DEFAULT_SETTINGS = {
   owner: 'aryanraut53-design', repo: 'Kinetix-Mods', branch: 'main', path: 'catalog.json', token: '',
   aiProvider: 'gemini', geminiKey: '', openRouterKey: '',
-  geminiModel: 'gemini-2.5-flash', openRouterModel: 'google/gemma-4-31b-it:free',
+  geminiModel: 'gemini-2.5-flash', openRouterModel: 'nvidia/nemotron-3.5-lightning:free',
 };
 const CATEGORIES = ['Games', 'Tools', 'Entertainment', 'Widgets'];
 const CATEGORY_STYLES = {
@@ -379,6 +379,8 @@ const state = {
   busy: false,
   orFreeModels: [],
   orModelsLoaded: false,
+  geminiList: [],
+  geminiLoadedKey: '',
 };
 
 function $(id) { return document.getElementById(id); }
@@ -478,6 +480,7 @@ function openSettings() {
   updateEndpointPreview();
   openModal('settingsModal');
   if (!state.orModelsLoaded) loadOpenRouterFreeModels().then(refreshSettingsAiSelects);
+  loadGeminiModels().then(refreshSettingsAiSelects);
 }
 function updateEndpointPreview() {
   const o = $('s-owner').value.trim() || '<user>';
@@ -508,6 +511,7 @@ function saveSettings() {
   closeModal('settingsModal');
   render();
   toast('Settings saved.', 'ok');
+  loadGeminiModels().then(refreshSettingsAiSelects);
   if (next.owner && next.repo) loadCatalog();
 }
 function clearSettings() {
@@ -788,6 +792,7 @@ function openForm(index) {
   renderTags();
   openModal('formModal');
   if ($('aiProvider').value === 'openrouter' && !state.orModelsLoaded) loadOpenRouterFreeModels().then(refreshFormAiProvider);
+  if ($('aiProvider').value === 'gemini' && (state.settings.geminiKey || '').trim() && state.geminiLoadedKey !== state.settings.geminiKey.trim()) loadGeminiModels().then(refreshFormAiProvider);
   setTimeout(() => $('f-name').focus(), 60);
 }
 function renderTags() {
@@ -1068,15 +1073,30 @@ async function parseApkFile(file) {
 }
 
 /* ---------- AI Auto-Fill (Google Gemini + OpenRouter free models) ---------- */
-const GEMINI_MODEL_FALLBACK = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-flash-latest', 'gemini-pro-latest'];
-const OPENROUTER_FREE_FALLBACK = ['google/gemma-4-31b-it:free', 'z-ai/glm-5.3:free', 'nvidia/nemotron-3.5-lightning:free', 'google/gemma-4-26b-a4b-it:free', 'prime-intellect/intellect-4:free', 'liquid/lfm-3-1.7b:free'];
+const GEMINI_MODEL_FALLBACK = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-pro-latest'];
+const OPENROUTER_FREE_FALLBACK = ['nvidia/nemotron-3.5-lightning:free', 'nvidia/nemotron-3.5-super-vl:free', 'google/gemma-4-31b-it:free', 'z-ai/glm-5.3:free', 'google/gemma-4-26b-a4b-it:free', 'prime-intellect/intellect-4:free'];
+const GEMINI_SKIP_WORDS = ['tts', 'image', 'nano-banana', 'omni', 'transcribe', 'embedding', 'audio', 'live', 'native', 'computer-use', 'robotics', 'deep-research'];
 const AI_SYSTEM_PROMPT = 'You fill one Android mod release entry for the Kinetix Mods catalog. Reply with ONE JSON object only. No markdown, no extra text.\nSchema: {"name": string (app name, e.g. "Spotify Mod"), "packageName": string (Android package, e.g. "com.spotify.music"), "version": string (version name, e.g. "9.0.50.1804"), "versionCode": integer, "size": string (file size like "92 MB"), "category": one of "Games", "Tools", "Entertainment", "Widgets", "sourceBadge": one of "Official Build", "Verified Release", "Community Build", "Beta Build", "modFeatures": array of 3 to 6 short feature tags (e.g. "Premium Unlocked", "No Ads"), "changelog": string (1 to 3 short sentences on what changed), "iconUrl": string, "bannerUrl": string, "apkUrl": string, "screenshots": array of strings}.\nRules: base values on the user text and on the real Android app it names. If the app is unknown, make the best reasonable guess for name, package, version, versionCode and size. Never invent image or download URLs: use only URLs that the user gave. Leave iconUrl, bannerUrl, apkUrl as empty strings and screenshots as an empty array when the user gave no URLs. category must be exactly one of the four allowed values. modFeatures must be short title-case tags. Write changelog in simple English.';
 
 function geminiModels() {
-  const list = GEMINI_MODEL_FALLBACK.slice();
+  const list = (state.geminiList && state.geminiList.length) ? state.geminiList.slice() : GEMINI_MODEL_FALLBACK.slice();
   const cur = state.settings.geminiModel || '';
   if (cur && !list.includes(cur)) list.unshift(cur);
   return list;
+}
+async function loadGeminiModels() {
+  const key = (state.settings.geminiKey || '').trim();
+  if (!key || state.geminiLoadedKey === key) return;
+  try {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } });
+    if (!res.ok) return;
+    const data = await res.json();
+    const list = (Array.isArray(data.models) ? data.models : [])
+      .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+      .map(m => String(m && m.name || '').replace(/^models\//, ''))
+      .filter(id => id.startsWith('gemini-') && !GEMINI_SKIP_WORDS.some(w => id.includes(w)));
+    if (list.length) { state.geminiList = list; state.geminiLoadedKey = key; }
+  } catch (_) { /* keep fallback list */ }
 }
 function openRouterFreeModels() {
   const list = state.orFreeModels && state.orFreeModels.length ? state.orFreeModels.slice() : OPENROUTER_FREE_FALLBACK.slice();
@@ -1116,9 +1136,13 @@ function refreshFormAiProvider() {
 }
 function onAiProviderChange() {
   refreshFormAiProvider();
-  if ($('aiProvider').value === 'openrouter' && !state.orModelsLoaded) {
+  const provider = $('aiProvider').value === 'openrouter' ? 'openrouter' : 'gemini';
+  if (provider === 'openrouter' && !state.orModelsLoaded) {
     updateAiStatus('Loading free OpenRouter models...', 'info');
     loadOpenRouterFreeModels().then(() => { if (!$('formModal').classList.contains('hidden')) refreshFormAiProvider(); });
+  }
+  if (provider === 'gemini' && (state.settings.geminiKey || '').trim() && state.geminiLoadedKey !== state.settings.geminiKey.trim()) {
+    loadGeminiModels().then(() => { if (!$('formModal').classList.contains('hidden')) refreshFormAiProvider(); });
   }
 }
 function updateAiStatus(msg, kind) {
@@ -1151,7 +1175,7 @@ async function callGemini(prompt, model, key) {
   if (!res.ok) throw new Error((data.error && data.error.message) || ('Gemini error HTTP ' + res.status));
   const cand = data.candidates && data.candidates[0];
   const parts = (cand && cand.content && cand.content.parts) || [];
-  const text = parts.map(p => p && p.text || '').join('').trim();
+  const text = parts.filter(p => p && !p.thought).map(p => p.text || '').join('').trim();
   if (!text) throw new Error((cand && cand.finishReason) ? ('Gemini returned no text (' + cand.finishReason + ').') : 'Gemini returned an empty answer.');
   return text;
 }
@@ -1175,12 +1199,24 @@ async function callOpenRouter(prompt, model, key, jsonMode) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (jsonMode !== false && res.status === 400) return callOpenRouter(prompt, model, key, false);
-    throw new Error((data.error && data.error.message) || ('OpenRouter error HTTP ' + res.status));
+    const err = new Error((data.error && data.error.message) || ('OpenRouter error HTTP ' + res.status));
+    err.status = res.status;
+    err.retry = res.status === 429 || res.status === 502 || res.status === 503 || res.status === 500;
+    throw err;
   }
   const choice = data.choices && data.choices[0] || {};
   const text = String((choice.message && choice.message.content) || '').trim();
-  if (!text) throw new Error('OpenRouter model returned an empty answer. Try another free model.');
+  if (!text) {
+    const err = new Error('OpenRouter model returned an empty answer.');
+    err.retry = true;
+    throw err;
+  }
   return text;
+}
+function openRouterCandidates(model) {
+  const list = [model];
+  openRouterFreeModels().forEach(m => { if (!list.includes(m)) list.push(m); });
+  return list.slice(0, 4);
 }
 function parseAiJson(text) {
   let t = String(text || '').trim();
@@ -1253,14 +1289,29 @@ async function aiAutoFill() {
     if ($('f-name').value.trim()) typed.push('App name: ' + $('f-name').value.trim());
     if ($('f-package').value.trim()) typed.push('Package: ' + $('f-package').value.trim());
     const userPrompt = 'Release description from the admin:\n' + prompt + (typed.length ? '\n\nAlready typed in the form (keep or improve):\n' + typed.join('\n') : '');
-    const text = provider === 'openrouter'
-      ? await callOpenRouter(userPrompt, model, key)
-      : await callGemini(userPrompt, model, key);
+    const candidates = provider === 'openrouter' ? openRouterCandidates(model) : [model];
+    let text = '';
+    let usedModel = model;
+    let lastErr = null;
+    for (const m of candidates) {
+      try {
+        if (m !== model) updateAiStatus('Free model busy. Trying ' + m + ' ...', 'info');
+        text = provider === 'openrouter' ? await callOpenRouter(userPrompt, m, key) : await callGemini(userPrompt, m, key);
+        usedModel = m;
+        lastErr = null;
+        break;
+      } catch (err) {
+        lastErr = err;
+        if (!(provider === 'openrouter' && err && err.retry)) break;
+      }
+    }
+    if (lastErr) throw lastErr;
     const count = applyAiResult(parseAiJson(text));
+    const modelNote = usedModel !== model ? ' (fallback model ' + usedModel + ')' : '';
     if (count === 0) {
       updateAiStatus('AI replied but no fields could be filled. Add more detail to the description.', 'err');
     } else {
-      updateAiStatus('Filled ' + count + ' field' + (count === 1 ? '' : 's') + ' from ' + providerName + '. Check the values before saving.', 'ok');
+      updateAiStatus('Filled ' + count + ' field' + (count === 1 ? '' : 's') + ' from ' + providerName + modelNote + '. Check the values before saving.', 'ok');
       toast('AI filled ' + count + ' field' + (count === 1 ? '' : 's') + '.', 'ok');
     }
   } catch (err) {
