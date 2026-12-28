@@ -9,6 +9,10 @@ on:
         description: 'Dry run (parse and plan only, no R2 or GitHub writes)'
         type: boolean
         default: false
+      ingest_url:
+        description: 'Optional: public URL of an APK to download into inbox/ before publishing'
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -42,4 +46,5 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+          INGEST_URL: ${{ inputs.ingest_url }}
         run: node automation/run.mjs

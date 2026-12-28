@@ -14,6 +14,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const CATEGORIES = ['Games', 'Tools', 'Entertainment', 'Widgets'];
 const MAX_APK_MB = Number(process.env.MAX_APK_MB || 250);
 const DRY_RUN = /^(1|true|yes)$/i.test(process.env.DRY_RUN || '');
+const INGEST_URL = (process.env.INGEST_URL || '').trim();
 const logLines = [];
 function log(msg) { const line = String(msg); logLines.push(line); console.log(line); }
 function writeSummary() {
@@ -171,6 +172,36 @@ async function main() {
     responseChecksumValidation: 'WHEN_REQUIRED',
   });
   const gh = makeGitHub(cfg);
+
+  // 0. Optional: ingest an APK from a public URL into inbox/ (workflow_dispatch input).
+  if (INGEST_URL) {
+    log('Ingest URL: ' + INGEST_URL);
+    if (!/^https?:\/\//i.test(INGEST_URL)) { throw new Error('INGEST_URL must start with http:// or https://'); }
+    let urlObj;
+    try { urlObj = new URL(INGEST_URL); } catch (_) { throw new Error('INGEST_URL is not a valid URL'); }
+    let fileName = decodeURIComponent(urlObj.pathname.split('/').pop() || '').trim();
+    if (!fileName) fileName = 'ingest.apk';
+    if (!/\.apk$/i.test(fileName)) fileName = fileName + '.apk';
+    fileName = fileName.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/-+/g, '-');
+    const inboxKey = inboxPrefix + fileName;
+    if (DRY_RUN) {
+      log('  [dry] would download ' + INGEST_URL + ' → ' + inboxKey);
+    } else {
+      log('  downloading ' + INGEST_URL + ' …');
+      const res = await fetch(INGEST_URL, { redirect: 'follow' });
+      if (!res.ok) throw new Error('download failed: HTTP ' + res.status);
+      const ab = await res.arrayBuffer();
+      const bytes = Buffer.from(ab);
+      if (!bytes.length) throw new Error('downloaded file is empty');
+      if (bytes.length > MAX_APK_MB * 1024 * 1024) throw new Error('file is ' + formatSize(bytes.length) + ', over the ' + MAX_APK_MB + ' MB limit');
+      await s3.send(new PutObjectCommand({
+        Bucket: bucket, Key: inboxKey, Body: bytes,
+        ContentType: 'application/vnd.android.package-archive',
+        CacheControl: 'public, max-age=31536000',
+      }));
+      log('  saved ' + inboxKey + ' (' + formatSize(bytes.length) + ')');
+    }
+  }
 
   // 1. List inbox/
   const objects = [];
