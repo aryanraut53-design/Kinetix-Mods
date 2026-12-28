@@ -2,30 +2,33 @@
   "apps": [
     {
       "id": "hill-climb-racing",
-      "name": "Hill Climb Racing Mod",
+      "name": "Hill Climb Racing",
       "packageName": "com.fingersoft.hillclimb",
       "version": "1.75.1",
       "versionCode": 1036,
       "minSdk": 24,
       "size": "113.1 MB",
       "category": "Games",
-      "iconUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/icons/hill-climb-racing.png",
-      "bannerUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/icons/hill-climb-racing.png",
+      "iconUrl": "https://play-lh.googleusercontent.com/7YJtBKClRTrPRIO-vm-_GoqAEwob4kQ-wJd0qmUMLdbor5Jxj-IKpsXOj6MQejf2XYN9YE0q6IUgYnu-fcAGIg",
+      "bannerUrl": "https://play-lh.googleusercontent.com/s749jUeMhsH4VoIkFndWK6uBJOGOtXGYcQTL6EydyZZy6nsGSOeZaFjcLjkI6m0uwAysTAGjuDkto4o9hf51KA",
       "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/apks/hill-climb-racing.apk",
       "sourceBadge": "Modded Build",
       "modFeatures": [
-        "Mod Menu",
-        "Unlimited Money",
-        "Unlocked Vehicles",
-        "No Ads"
+        "Modded"
       ],
-      "changelog": "Modded build v1.75.1 with mod menu, unlimited money and all vehicles unlocked.",
-      "updatedAt": "2026-12-28T19:39:09.615Z",
-      "description": "Hill Climb Racing modded build with mod menu, unlimited money, unlocked vehicles and no ads.",
+      "changelog": "Modded build v1.75.1.",
+      "updatedAt": "2026-12-28T19:47:26.257Z",
+      "description": "Drive uphill. Upgrade your ride. Beat your best distance!\n\nPlay the original Hill Climb Racing! Take on challenging terrain in this classic 2D physics-based driving game, playable completely offline. Climb steep hills, pull off daring stunts, and see how far you can drive before your fuel runs out!\n\nJoin Bill on an uphill racing adventure through Climb Canyon and beyond, even to the moon! Balance your vehicle over bumps, watch out for Bill’s fragile neck, and nail your landings. Getting up the hill is only half the challenge!\n\nCHOOSE YOUR VEHICLE\n\nUnlock a wide variety of vehicles—from the iconic Hill Climber to motorbikes, monster trucks, race cars, and outlandish rides like Carantula (half car, half tarantula!). Each vehicle handles differently, giving you new ways to tackle each stage.\n\nMASTER THE PHYSICS\n\nControl your speed and balance to tackle steep climbs, tricky descents, and massive jumps. Experiment with different rides and learn how each reacts to the terrain. Can you land that backflip and keep driving?\n\nUPGRADE AND GO FURTHER\n\nCollect coins as you drive and use them to upgrade your vehicles. Improve your ride to tackle tougher climbs, revisit challenging stages, and push past your previous best distance.\n\nEXPLORE WACKY STAGES\n\nTake your uphill adventure from the countryside to the moon! Explore stages with varied terrain, obstacles, and hazards. Try different vehicles and find the best approach to each environment.\n\nPLAY OFFLINE ANYWHERE\n\nNo Wi-Fi? No problem. Enjoy offline driving whenever and wherever you want - on a bus, train, or plane, or whenever you have a few minutes to spare for a quick run.\n\nTAKE ON DAILY CHALLENGES AND EVENTS\n\nPut your driving skills to the test in daily challenges and special events to earn rewards along the way.\n\nKEEP EXPLORING\n\nDiscover new vehicles, new stages, and fresh content as Hill Climb Racing continues to receive updates!\n\nReady for another attempt? Start your engine and see what’s over the next hill!\n\nHave feedback or need support?\n\nWe’re always reading your reviews and working to improve the game. Reach out to us anytime at support@fingersoft.com.\n\nFollow Us:\n- YouTube: https://www.youtube.com/@FingersoftLtd\n- Discord: https://discord.com/invite/fingersoft\n- TikTok: https://www.tiktok.com/@hillclimbracing_game\n- Instagram: https://www.instagram.com/hillclimbracing_official\n- Facebook: https://www.facebook.com/Fingersoft\n- X: https://twitter.com/HCR_Official_\n- Website: https://www.fingersoft.com\n\nHill Climb Racing is free to download and play and includes optional in-app purchases, including random-item purchases. You can disable in-app purchases in your device settings.\n\nTerms of Use: https://fingersoft.com/eula-web/\n\nPrivacy Policy: https://fingersoft.com/privacy-policy/",
       "author": "Aryan Raut",
       "screenshots": [
-        "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/icons/hill-climb-racing.png",
-        "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/icons/hill-climb-racing.png"
+        "https://play-lh.googleusercontent.com/x-Sf3H8sGAMmJXEMoR10umkZP1JU7Zo6c5xbv04X7mNv7ApsjBtOn9xFobz4fFW9y7PCJBNqzHJQLGy25xKNgw",
+        "https://play-lh.googleusercontent.com/dquaiJ9kkfo1NpH4ttTYXt77rRoiTMzIQoWbERFTT9SerLr3-uE4asM3NL3n8isWAxVD-fr6OqNtIvwuPPpO",
+        "https://play-lh.googleusercontent.com/0QlQuUWetXboAsDhNm-M7jEMlHSs8ns2Ljlqkdgj5dLVD4lgd_tt9nqn6PJxwUnZ3L4dDI5AMVGsYCKQ1YEGKQ",
+        "https://play-lh.googleusercontent.com/rjUWyTgh79OiL1c3qehvesFJvETbjdJa7cMPrtxY_aZVMCHT9en0LYFv3JU35kZ2JTz7tSlezqCoXk_m4o8R3w",
+        "https://play-lh.googleusercontent.com/zux3uSKgltjIa_5yednWtKxNcC4dFX7wQchUTeFMDo_MFcftj4KkkAv-9CZ9vdhy_z0HTQb6S85tEMBcRAG9",
+        "https://play-lh.googleusercontent.com/xi2tlluFJRywRgQoT2T-e4OJWYJpMPqiWuFZ1uZO5SSztrKDMIIp4JA6T_uN1YWeYeYmDw1DIUEYI2fZ7Ce2",
+        "https://play-lh.googleusercontent.com/hJKqc5yh6HrSG9SqA3PPNtV5FZq1XLEzht50IDMbcuRrc49WQdkzC3OKlN0nw3Xt5XWoG6sQZ4vAvl8Dx6WlinI",
+        "https://play-lh.googleusercontent.com/yGYH3epR0uDRwBpLltzeO2umTQ41WklbnE0LxzI57U5gY6RrOPcDxPwXF-ZdcsZjZ4OIsWCLhJfshLdvuMZxtg"
       ],
       "platform": "Android"
     },
