@@ -14,11 +14,12 @@
       "sourceBadge": "Modded Build",
       "modFeatures": [],
       "changelog": "",
-      "updatedAt": "2026-12-28T19:20:49.048Z",
+      "updatedAt": "2026-12-28T19:29:19.330Z",
       "description": "",
       "author": "Aryan Raut",
       "screenshots": [],
-      "platform": "Android"
+      "platform": "Android",
+      "minSdk": 24
     },
     {
       "id": "shadow-fight-2",
