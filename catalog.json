@@ -1,27 +1,6 @@
 {
   "apps": [
     {
-      "id": "hill-climb-racing",
-      "name": "Hill Climb Racing",
-      "packageName": "com.fingersoft.hillclimb",
-      "version": "1.75.1",
-      "versionCode": 1036,
-      "size": "113.1 MB",
-      "category": "Games",
-      "iconUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/icons/hill-climb-racing.png",
-      "bannerUrl": "",
-      "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/apks/hill-climb-racing.apk",
-      "sourceBadge": "Modded Build",
-      "modFeatures": [],
-      "changelog": "",
-      "updatedAt": "2026-12-28T19:29:19.330Z",
-      "description": "",
-      "author": "Aryan Raut",
-      "screenshots": [],
-      "platform": "Android",
-      "minSdk": 24
-    },
-    {
       "id": "shadow-fight-2",
       "name": "Shadow Fight 2",
       "packageName": "com.nekki.shadowfight",
