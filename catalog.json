@@ -1,6 +1,42 @@
 {
   "apps": [
     {
+      "id": "shadow-fight-2",
+      "name": "Shadow Fight 2",
+      "packageName": "com.nekki.shadowfight",
+      "version": "2.46.0",
+      "versionCode": 30000121,
+      "size": "176.17",
+      "category": "Games",
+      "iconUrl": "https://www.apkmirror.com/wp-content/themes/APKMirror/ap_resize/ap_resize.php?src=https%3A%2F%2Fdownloadr2.apkmirror.com%2Fwp-content%2Fuploads%2F2026%2F04%2F27%2F69f0d1c04ce0c_com.nekki.shadowfight.png&w=192&h=192&q=100",
+      "bannerUrl": "https://downloadr2.apkmirror.com/wp-content/uploads/2025/08/61/Shadow-Fight-2-com.nekki.shadowfight-1024x576.png",
+      "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/ShadowFight2_Modded_by_AryanRaut.apk",
+      "sourceBadge": "Modded Build",
+      "modFeatures": [
+        "Mod Menu",
+        "Infinite Coins and Gems",
+        "All weapons and armors unlocked",
+        "Instant Weapon/Armor Upgrade",
+        "Unlimited Energy",
+        "Max level unlocked"
+      ],
+      "changelog": "Shadow Fight 2 (MOD, Unlimited Money) - a beautiful fighting game for android devices. In this game you can become a master of martial arts and save the world from chaos, but for this you need to go through a difficult path. Learn from other masters new knowledge, use different weapons and armor, study combinations in battles, so in Shadow Fight 2 mod apk you can defeat any opponent.",
+      "updatedAt": "2026-12-28T18:46:47.797Z",
+      "description": "",
+      "author": "Aryan Raut",
+      "screenshots": [
+        "https://downloadr2.apkmirror.com/wp-content/uploads/2025/08/61/Shadow-Fight-2-com.nekki.shadowfight-1024x576.png",
+        "https://downloadr2.apkmirror.com/wp-content/uploads/2025/08/61/Shadow-Fight-2-com.nekki.shadowfight-2-1024x576.png",
+        "https://downloadr2.apkmirror.com/wp-content/uploads/2025/08/61/Shadow-Fight-2-com.nekki.shadowfight-11-1024x576.png",
+        "https://downloadr2.apkmirror.com/wp-content/uploads/2025/08/61/Shadow-Fight-2-com.nekki.shadowfight-20-1024x576.png",
+        "https://downloadr2.apkmirror.com/wp-content/uploads/2025/08/61/Shadow-Fight-2-com.nekki.shadowfight-13-1024x576.png",
+        "https://downloadr2.apkmirror.com/wp-content/uploads/2025/08/61/Shadow-Fight-2-com.nekki.shadowfight-14-1024x576.png",
+        "https://downloadr2.apkmirror.com/wp-content/uploads/2025/03/17/Shadow-Fight-2-com.nekki.shadowfight-7-1024x576.jpg",
+        "https://downloadr2.apkmirror.com/wp-content/uploads/2025/03/17/Shadow-Fight-2-com.nekki.shadowfight-7-1024x576.jpg"
+      ],
+      "platform": "Android"
+    },
+    {
       "id": "earn-to-die-mod-menu",
       "name": "Earn To Die 2 MOD MENU",
       "packageName": "com.notdoppler.earntodie2",
