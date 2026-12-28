@@ -95,6 +95,7 @@ the `Kinetix-Mods` repository. In **Actions**, open **R2 inbox auto-release** an
   "packageName": "com.notdoppler.earntodie2",
   "version": "1.4.12",
   "versionCode": 10412,
+  "minSdk": 21,
   "category": "Games",
   "sourceBadge": "Modded Build",
   "author": "Aryan Raut",
@@ -115,6 +116,8 @@ Rules:
 - `screenshots`, `banner` and `icon` can be direct `https://` URLs or file names inside
   `inbox/` (for example `shot1.png` means `inbox/shot1.png`).
 - `modFeatures` can be an array or a comma-separated string.
+- `minSdk` is the minimum Android API level (for example `21` = Android 5.0). It is read from
+  the APK automatically when not given.
 - When the package name already exists in `catalog.json`, the release is updated in place
   and the existing `id` is kept. Fields you do not give (description, banner, screenshots,
   features, changelog) keep their old values from the catalog.

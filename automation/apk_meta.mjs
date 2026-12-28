@@ -39,7 +39,7 @@ function parseAxml(buf) {
   let off = 0;
   let strings = [];
   let resIds = [];
-  const result = { packageName: '', versionName: '', versionNameResId: 0, versionCode: 0, label: '', labelResId: 0, iconResId: 0, roundIconResId: 0, anyIconResId: 0, appCategory: -1 };
+  const result = { packageName: '', versionName: '', versionNameResId: 0, versionCode: 0, label: '', labelResId: 0, iconResId: 0, roundIconResId: 0, anyIconResId: 0, appCategory: -1, minSdk: 0, targetSdk: 0 };
   let manifestSeen = false;
   while (off + 8 <= buf.length) {
     const type = u16(off);
@@ -92,6 +92,11 @@ function parseAxml(buf) {
           }
         });
         if (major > 0) result.versionCode = major * 4294967296 + (result.versionCode || 0);
+      } else if (elName === 'uses-sdk') {
+        Object.values(attrs).forEach(at => {
+          if (at.resId === 0x0101020c || at.name === 'minSdkVersion') if (at.intVal > 0) result.minSdk = at.intVal;
+          if (at.resId === 0x01010270 || at.name === 'targetSdkVersion') if (at.intVal > 0) result.targetSdk = at.intVal;
+        });
       } else if (elName === 'application') {
         Object.values(attrs).forEach(at => {
           if (at.resId === 0x01010001 || at.name === 'label') {

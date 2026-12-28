@@ -265,6 +265,8 @@
           <input id="f-versionCode" type="number" min="0" placeholder="8942" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" /></label>
         <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">File Size</span>
           <input id="f-size" placeholder="84 MB" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" /></label>
+        <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Min Android (API level)</span>
+          <input id="f-minsdk" type="number" min="0" placeholder="24" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" /></label>
         <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Category</span>
           <select id="f-category" class="w-full rounded-xl border border-cherry/15 bg-white px-3.5 py-2.5 text-sm">
             <option>Games</option><option>Tools</option><option>Entertainment</option><option>Widgets</option>
@@ -454,6 +456,7 @@ function normalizeApp(raw) {
     description: String(r.description || '').trim(),
     author: String(r.author || 'Aryan Raut').trim(),
     screenshots: shots.map(s => String(s).trim()).filter(Boolean),
+    minSdk: Number.isFinite(Number(r.minSdk)) ? Number(r.minSdk) : 0,
     platform: 'Android',
   };
 }
@@ -806,6 +809,7 @@ function openForm(index) {
   $('f-version').value = a ? a.version : '';
   $('f-versionCode').value = a && a.versionCode ? a.versionCode : '';
   $('f-size').value = a ? a.size : '';
+  $('f-minsdk').value = a && a.minSdk ? a.minSdk : '';
   $('f-category').value = a && CATEGORIES.includes(a.category) ? a.category : 'Games';
   $('f-icon').value = a ? (a.iconUrl || '') : '';
   $('f-banner').value = a ? (a.bannerUrl || '') : '';
@@ -898,6 +902,7 @@ async function saveForm() {
     version: $('f-version').value.trim(),
     versionCode: Number($('f-versionCode').value) || 0,
     size: $('f-size').value.trim(),
+    minSdk: Number($('f-minsdk').value) || 0,
     category: $('f-category').value,
     iconUrl: iconUrl,
     bannerUrl: bannerUrl,

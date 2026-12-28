@@ -119,7 +119,7 @@ function upsertApp(apps, incoming, existing) {
     const keep = (k) => existing[k] !== undefined && existing[k] !== null && existing[k] !== '' &&
       !(Array.isArray(existing[k]) && !existing[k].length);
     const merged = { ...existing };
-    for (const k of ['name', 'packageName', 'version', 'versionCode', 'size', 'iconUrl', 'apkUrl', 'updatedAt', 'platform']) {
+    for (const k of ['name', 'packageName', 'version', 'versionCode', 'minSdk', 'size', 'iconUrl', 'apkUrl', 'updatedAt', 'platform']) {
       if (incoming[k] !== undefined && incoming[k] !== '' && incoming[k] !== null) merged[k] = incoming[k];
     }
     for (const k of ['category', 'sourceBadge', 'author', 'modFeatures', 'changelog', 'description', 'bannerUrl', 'screenshots']) {
@@ -269,6 +269,7 @@ async function main() {
       const version = String(sidecar.version || meta.versionName || (baseName(apkKey).match(/v?(\d+(?:\.\d+)+)/i) || [])[1] || '1.0').trim();
       const versionCode = Number.isFinite(Number(sidecar.versionCode)) && Number(sidecar.versionCode) > 0
         ? Number(sidecar.versionCode) : (Number(meta.versionCode) || 0);
+      const minSdk = Number(sidecar.minSdk ?? sidecar.minAndroid ?? sidecar.supportedAndroid ?? meta.minSdk ?? 0) || 0;
       const category = CATEGORIES.includes(sidecar.category) ? sidecar.category : detected.category;
       const now = new Date().toISOString();
 
@@ -356,6 +357,7 @@ async function main() {
         packageName,
         version,
         versionCode,
+        minSdk,
         size: formatSize(bytes.length),
         category,
         iconUrl,
