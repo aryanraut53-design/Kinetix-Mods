@@ -208,7 +208,7 @@
     <div class="flex items-center justify-between border-b border-cherry/10 px-6 py-4">
       <div>
         <h2 id="formTitle" class="text-lg font-extrabold">Add Android Release</h2>
-        <p class="text-xs text-slate">Android mobile only. No TV or PC fields.</p>
+        <p class="text-xs text-slate">Choose the APK. Name, package, version, size and icon are read from the file.</p>
       </div>
       <button onclick="closeModal('formModal')" class="rounded-lg p-2 text-slate hover:bg-cherry-blush" aria-label="Close">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -240,6 +240,20 @@
         </div>
         <p id="aiStatus" class="mt-2 text-[11px] text-slate"></p>
       </div>
+      <div class="rounded-2xl border border-cherry/20 bg-white p-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p class="text-sm font-extrabold">APK File <span class="text-cherry">*</span></p>
+            <p class="text-[11px] leading-relaxed text-slate">No URLs to type. The panel reads name, package, version, version code, size and app icon from the APK. The APK and its icon upload to GitHub when you press Save Release.</p>
+          </div>
+          <label class="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-cherry px-4 py-2.5 text-sm font-bold text-white shadow-card transition hover:bg-cherry-dark">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M20 16.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5"/></svg>
+            Choose APK
+            <input id="f-apk-file" type="file" accept=".apk,application/vnd.android.package-archive" class="hidden" onchange="handleFormApk(this.files[0]); this.value='';" />
+          </label>
+        </div>
+        <div id="apkState" class="mt-3 rounded-xl border border-cherry/10 bg-porcelain px-3.5 py-2.5 text-xs text-slate">No APK selected yet.</div>
+      </div>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">App Name *</span>
           <input id="f-name" placeholder="Spotify Mod" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" /></label>
@@ -257,22 +271,16 @@
           </select></label>
       </div>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">App Icon URL</span>
-          <input id="f-icon" placeholder="https://.../icon.png" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" /></label>
-        <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Banner URL</span>
-          <input id="f-banner" placeholder="https://.../banner.jpg" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" /></label>
-      </div>
-      <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Screenshot URLs <span class="font-medium normal-case text-slate">(one per line)</span></span>
-        <textarea id="f-shots" rows="2" placeholder="https://.../shot1.png&#10;https://.../shot2.png" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 font-mono text-xs"></textarea></label>
-      <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Direct .apk Download URL <span class="font-medium normal-case text-slate">(GitHub Releases / Cloudflare R2)</span></span>
-        <input id="f-apk" placeholder="https://github.com/.../releases/download/v1.0/App.apk" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 font-mono text-xs" /></label>
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Source Tag</span>
           <input id="f-source" list="sourceTags" placeholder="Official Build" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" />
           <datalist id="sourceTags"><option>Official Build</option><option>Verified Release</option><option>Community Build</option><option>Beta Build</option></datalist></label>
-        <div class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Release Notes</span>
-          <textarea id="f-notes" rows="1" placeholder="What changed in this build" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm"></textarea></div>
+        <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Source / Modder Credit</span>
+          <input id="f-credit" list="creditTags" placeholder="Modded by Aryan Raut" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm" />
+          <datalist id="creditTags"><option>Aryan Raut</option><option>Kinetix Mods Team</option><option>Community Modder</option></datalist>
+          <span class="mt-1 block text-[11px] text-slate">Shown on the app page as the developer / credit name.</span></label>
       </div>
+      <label class="block"><span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Release Notes</span>
+        <textarea id="f-notes" rows="2" placeholder="What changed in this build" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-sm"></textarea></label>
       <div>
         <span class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate">Mod Features</span>
         <div class="flex gap-2">
@@ -288,7 +296,7 @@
       <span id="formUpdatedAt" class="truncate text-[11px] text-slate"></span>
       <div class="flex gap-2">
         <button onclick="closeModal('formModal')" class="rounded-xl border border-cherry/20 bg-white px-4 py-2.5 text-sm font-semibold">Cancel</button>
-        <button onclick="saveForm()" class="rounded-xl bg-cherry px-4 py-2.5 text-sm font-bold text-white hover:bg-cherry-dark">Save Release</button>
+        <button id="saveFormBtn" onclick="saveForm()" class="rounded-xl bg-cherry px-4 py-2.5 text-sm font-bold text-white hover:bg-cherry-dark disabled:opacity-60">Save Release</button>
       </div>
     </div>
   </div>
@@ -310,7 +318,7 @@
       <label id="dropZone" class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-cherry/25 bg-cherry-blush/50 px-6 py-10 text-center hover:border-cherry/50 transition">
         <svg class="h-9 w-9 text-cherry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M20 16.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5"/></svg>
         <span class="text-sm font-bold text-ink">Choose an .apk or .json file</span>
-        <span class="text-xs text-slate">APK metadata is read on this device. Nothing is uploaded.</span>
+        <span class="text-xs text-slate">Metadata is read on this device. An APK uploads to GitHub when you press Save Release.</span>
         <input id="importFile" type="file" accept=".apk,.json,application/json,application/vnd.android.package-archive" class="hidden" onchange="handleImportFile(this.files[0]); this.value='';" />
       </label>
       <div id="importLog" class="mt-4 hidden max-h-40 overflow-y-auto rounded-2xl border border-cherry/10 bg-porcelain p-3 font-mono text-[11px] leading-relaxed text-slate"></div>
@@ -375,6 +383,7 @@ const state = {
   search: '',
   category: 'All',
   editingIndex: -1,
+  pendingApk: null,
   tags: [],
   busy: false,
   orFreeModels: [],
@@ -525,12 +534,24 @@ function clearSettings() {
 }
 
 /* ---------- GitHub Contents API ---------- */
-function b64encode(str) {
-  const bytes = new TextEncoder().encode(str);
+function b64encodeBytes(bytes) {
   let bin = '';
   const chunk = 0x8000;
   for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
   return btoa(bin);
+}
+function b64encode(str) { return b64encodeBytes(new TextEncoder().encode(str)); }
+async function uploadRepoFile(path, bytes, message) {
+  const s = state.settings;
+  const branch = s.branch || 'main';
+  const clean = path.split('/').map(encodeURIComponent).join('/');
+  const body = { message: (message || ('chore: upload ' + path)).slice(0, 200), content: b64encodeBytes(bytes), branch: branch };
+  const head = await ghFetch('contents/' + clean + '?ref=' + encodeURIComponent(branch));
+  if (head.ok) { const d = await head.json(); if (d && d.sha) body.sha = d.sha; }
+  else if (head.status !== 404) throw new Error(await ghError(head));
+  const res = await ghFetch('contents/' + clean, { method: 'PUT', body: JSON.stringify(body) });
+  if (!res.ok) throw new Error(await ghError(res));
+  return { url: 'https://raw.githubusercontent.com/' + encodeURIComponent(s.owner) + '/' + encodeURIComponent(s.repo) + '/' + encodeURIComponent(branch) + '/' + clean };
 }
 function b64decode(b64) {
   const bin = atob(String(b64 || '').replace(/\s/g, ''));
@@ -776,12 +797,10 @@ function openForm(index) {
   $('f-versionCode').value = a && a.versionCode ? a.versionCode : '';
   $('f-size').value = a ? a.size : '';
   $('f-category').value = a && CATEGORIES.includes(a.category) ? a.category : 'Games';
-  $('f-icon').value = a ? a.iconUrl : '';
-  $('f-banner').value = a ? a.bannerUrl : '';
-  $('f-shots').value = a ? (a.screenshots || []).join('\n') : '';
-  $('f-apk').value = a ? a.apkUrl : '';
   $('f-source').value = a ? (a.sourceBadge || 'Official Build') : 'Official Build';
+  $('f-credit').value = a ? (a.author || '') : '';
   $('f-notes').value = a ? a.changelog : '';
+  clearPendingApk();
   $('f-tag-input').value = '';
   state.tags = a ? [...(a.modFeatures || [])] : [];
   $('formUpdatedAt').textContent = a && a.updatedAt ? 'Updated ' + a.updatedAt : 'updatedAt is set automatically on save';
@@ -811,7 +830,8 @@ function addTagFromInput() {
   renderTags();
 }
 function removeTag(i) { state.tags.splice(i, 1); renderTags(); }
-function saveForm() {
+async function saveForm() {
+  if (state.busy) return;
   const name = $('f-name').value.trim();
   const pkg = $('f-package').value.trim();
   if (!name) { toast('App Name is required.', 'err'); $('f-name').focus(); return; }
@@ -819,34 +839,73 @@ function saveForm() {
   if (!/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/.test(pkg)) { toast('Package Name looks invalid (example: com.spotify.music).', 'warn'); }
   addTagFromInput();
   const existing = state.editingIndex >= 0 ? state.apps[state.editingIndex] : null;
+  const id = existing && existing.id ? existing.id : uniqueId(slugify(name), -1);
+  const pending = state.pendingApk;
+  if (!pending && !(existing && existing.apkUrl)) {
+    toast('Choose the APK file first. The download link and app icon come from it.', 'warn');
+    const fi = $('f-apk-file');
+    if (fi) fi.click();
+    return;
+  }
+  let iconUrl = existing ? (existing.iconUrl || '') : '';
+  let apkUrl = existing ? (existing.apkUrl || '') : '';
+  const bannerUrl = existing ? (existing.bannerUrl || '') : '';
+  const screenshots = existing ? [...(existing.screenshots || [])] : [];
+  const saveBtn = $('saveFormBtn');
+  if (pending && pending.bytes) {
+    if (!state.settings.owner || !state.settings.repo || !state.settings.token) {
+      toast('Add GitHub username, repo and token in GitHub Settings, then press Save Release again. The APK uploads to your repo.', 'warn');
+      return;
+    }
+    state.busy = true;
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Uploading APK…'; }
+    renderApkState('Uploading ' + pending.file.name + ' to GitHub…');
+    try {
+      if (pending.iconBytes && pending.iconBytes.length) {
+        const iconUp = await uploadRepoFile('icons/' + id + '.' + (pending.iconExt || 'png'), pending.iconBytes, 'chore(icon): ' + name);
+        iconUrl = iconUp.url;
+      }
+      const apkUp = await uploadRepoFile('apks/' + id + '.apk', pending.bytes, 'chore(apk): ' + name + ' (' + pending.file.name + ')');
+      apkUrl = apkUp.url;
+    } catch (e) {
+      state.busy = false;
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Release'; }
+      renderApkState();
+      toast('APK upload failed: ' + e.message, 'err');
+      return;
+    }
+    state.busy = false;
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Release'; }
+  }
   const now = new Date().toISOString();
   const app = normalizeApp({
-    id: existing && existing.id ? existing.id : uniqueId(slugify(name), -1),
+    id: id,
     name: name,
     packageName: pkg,
     version: $('f-version').value.trim(),
     versionCode: Number($('f-versionCode').value) || 0,
     size: $('f-size').value.trim(),
     category: $('f-category').value,
-    iconUrl: $('f-icon').value.trim(),
-    bannerUrl: $('f-banner').value.trim(),
-    screenshots: $('f-shots').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean),
-    apkUrl: $('f-apk').value.trim(),
+    iconUrl: iconUrl,
+    bannerUrl: bannerUrl,
+    screenshots: screenshots,
+    apkUrl: apkUrl,
     sourceBadge: $('f-source').value.trim() || 'Official Build',
     modFeatures: [...state.tags],
     changelog: $('f-notes').value.trim(),
     updatedAt: now,
     description: existing ? existing.description : '',
-    author: existing ? existing.author : 'Aryan Raut',
+    author: $('f-credit').value.trim() || (existing && existing.author) || 'Aryan Raut',
   });
   app.updatedAt = now;
   if (existing) state.apps[state.editingIndex] = app;
   else state.apps.unshift(app);
   state.dirty = true;
+  clearPendingApk();
   saveDraft();
   closeModal('formModal');
   render();
-  toast(existing ? 'Release updated. Publish to push it live.' : 'Release added. Publish to push it live.', 'ok');
+  toast((existing ? 'Release updated.' : 'Release added.') + (pending && pending.bytes ? ' APK uploaded to GitHub.' : '') + ' Publish to push the catalog live.', 'ok');
 }
 function duplicateApp(i) {
   const src = state.apps[i];
@@ -904,7 +963,9 @@ async function handleImportFile(file) {
     }
     if (lower.endsWith('.apk')) {
       importLog(['Reading ' + name + ' (' + formatBytes(file.size) + ')…']);
-      const meta = await parseApkFile(file);
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const bundle = await parseApkBundle(bytes);
+      const meta = bundle.meta || {};
       const baseName = name.replace(/\.apk$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
       const appName = meta.label || baseName || 'Android App';
       const version = meta.versionName || (baseName.match(/v?(\d+(?:\.\d+)+)/i) || [])[1] || '';
@@ -931,10 +992,15 @@ async function handleImportFile(file) {
         'Package: ' + (app.packageName || '(not found)'),
         'Version: ' + (app.version || '(not found)') + ' · Code: ' + (app.versionCode || '—'),
         'Size: ' + app.size,
-        'Added to the catalog as a draft. Fill the download URL, category and mod features, then publish.',
+        'Added to the catalog as a draft. Add category and mod features, then Save Release to upload the APK.',
       ]);
       closeModal('importModal');
       openForm(state.apps.findIndex(x => x.id === app.id));
+      if (bytes.length <= MAX_APK_BYTES) {
+        const iconPreview = bundle.icon ? URL.createObjectURL(new Blob([bundle.icon.bytes], { type: 'image/' + bundle.icon.ext })) : '';
+        state.pendingApk = { file: file, bytes: bytes, meta: meta, iconBytes: bundle.icon ? bundle.icon.bytes : null, iconExt: bundle.icon ? bundle.icon.ext : '', iconPreview: iconPreview };
+        renderApkState();
+      }
       toast('APK imported. Review the details and save.', 'ok');
       return;
     }
@@ -948,6 +1014,64 @@ function formatBytes(bytes) {
   if (!Number.isFinite(bytes) || bytes <= 0) return '';
   if (bytes >= 1048576) return Math.max(1, Math.round(bytes / 1048576)) + ' MB';
   return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+}
+function clearPendingApk() {
+  if (state.pendingApk && state.pendingApk.iconPreview) { try { URL.revokeObjectURL(state.pendingApk.iconPreview); } catch (_) {} }
+  state.pendingApk = null;
+  if ($('apkState')) renderApkState();
+}
+function renderApkState(note) {
+  const box = $('apkState');
+  if (!box) return;
+  const p = state.pendingApk;
+  if (p) {
+    const img = p.iconPreview
+      ? '<img src="' + p.iconPreview + '" alt="App icon preview" class="h-12 w-12 shrink-0 rounded-xl border border-cherry/15 bg-white object-cover" />'
+      : '<span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-dashed border-cherry/25 bg-white text-[10px] font-bold text-cherry">APK</span>';
+    const pkg = p.meta && p.meta.packageName ? '<span class="font-mono">' + esc(p.meta.packageName) + '</span> · ' : '';
+    box.innerHTML = '<div class="flex items-center gap-3">' + img +
+      '<div class="min-w-0 flex-1"><p class="truncate text-sm font-bold text-ink">' + esc(p.file.name) + '</p>' +
+      '<p class="truncate text-[11px] text-slate">' + (note ? esc(note) : pkg + esc(formatBytes(p.file.size) || '') + ' · ' + (p.iconBytes ? 'app icon found' : 'no app icon found') + ' · uploads when you save') + '</p></div>' +
+      '<button type="button" onclick="clearPendingApk()" class="shrink-0 rounded-lg border border-cherry/20 bg-white px-2.5 py-1.5 text-xs font-bold text-cherry hover:bg-cherry-blush">Remove</button></div>';
+    return;
+  }
+  const existing = state.editingIndex >= 0 ? state.apps[state.editingIndex] : null;
+  if (existing && existing.apkUrl) {
+    const file = existing.apkUrl.split('/').pop().split('?')[0];
+    box.innerHTML = 'Current APK: <span class="font-mono">' + esc(file) + '</span> · <a class="font-semibold text-cherry underline" href="' + esc(existing.apkUrl) + '" target="_blank" rel="noopener">open</a>. Choose a new APK file to replace it.';
+    return;
+  }
+  box.textContent = note || 'No APK selected yet.';
+}
+async function handleFormApk(file) {
+  if (!file) return;
+  if (!/\.apk$/i.test(file.name || '')) { toast('Choose an .apk file.', 'warn'); return; }
+  const box = $('apkState');
+  if (box) box.textContent = 'Reading ' + file.name + ' (' + formatBytes(file.size) + ')…';
+  try {
+    if (file.size > MAX_APK_BYTES) throw new Error('APK is larger than 100 MB. GitHub rejects files above 100 MB in a normal upload.');
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const bundle = await parseApkBundle(bytes);
+    const meta = bundle.meta || {};
+    clearPendingApk();
+    const iconPreview = bundle.icon ? URL.createObjectURL(new Blob([bundle.icon.bytes], { type: 'image/' + bundle.icon.ext })) : '';
+    state.pendingApk = { file: file, bytes: bytes, meta: meta, iconBytes: bundle.icon ? bundle.icon.bytes : null, iconExt: bundle.icon ? bundle.icon.ext : '', iconPreview: iconPreview };
+    if (meta.label) $('f-name').value = meta.label;
+    if (meta.packageName) $('f-package').value = meta.packageName;
+    if (meta.versionName) $('f-version').value = meta.versionName;
+    if (meta.versionCode) $('f-versionCode').value = String(meta.versionCode);
+    $('f-size').value = formatBytes(file.size);
+    if (!$('f-name').value.trim()) {
+      const base = file.name.replace(/\.apk$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (base) $('f-name').value = base;
+    }
+    renderApkState();
+    toast('APK read: ' + (meta.packageName || file.name) + '. Check the fields, then Save Release.', 'ok');
+  } catch (e) {
+    clearPendingApk();
+    renderApkState('Could not read that APK: ' + e.message);
+    toast('APK read failed: ' + e.message, 'err');
+  }
 }
 
 /* Minimal binary AndroidManifest (AXML) reader for package, version and label. */
@@ -1044,8 +1168,41 @@ function parseAxml(buf) {
   }
   return result;
 }
-async function parseApkFile(file) {
-  const bytes = new Uint8Array(await file.arrayBuffer());
+const MAX_APK_BYTES = 100 * 1024 * 1024;
+function pickApkIconEntry(zip) {
+  const entries = Object.values(zip.files).filter(f => !f.dir && /^res\/(mipmap|drawable)[^/]*\/[^/]+\.(png|webp)$/i.test(f.name));
+  if (!entries.length) return null;
+  const densityScore = n => /xxxhdpi/.test(n) ? 6 : /xxhdpi/.test(n) ? 5 : /xhdpi/.test(n) ? 4 : /hdpi/.test(n) ? 3 : /mdpi/.test(n) ? 2 : 1;
+  const nameScore = n => {
+    const base = n.split('/').pop().toLowerCase();
+    let s = 0;
+    if (/^ic_launcher(_round)?\.(png|webp)$/.test(base)) s += 100;
+    else if (/launcher|app_?icon|^icon\./.test(base)) s += 60;
+    else if (/ic_launcher/.test(base)) s += 40;
+    if (/foreground/.test(base)) s -= 25;
+    if (/background/.test(base)) s -= 30;
+    if (/notification|status|small|badge|splash|banner/.test(base)) s -= 60;
+    if (/\.png$/.test(base)) s += 5;
+    return s;
+  };
+  entries.sort((a, b) => (nameScore(b.name) - nameScore(a.name)) || (densityScore(b.name) - densityScore(a.name)));
+  return entries[0];
+}
+async function parseApkBundle(bytes) {
+  const meta = await parseApkBytes(bytes);
+  let icon = null;
+  try {
+    if (typeof JSZip === 'undefined') throw new Error('ZIP reader unavailable');
+    const zip = await JSZip.loadAsync(bytes);
+    const entry = pickApkIconEntry(zip);
+    if (entry) {
+      const iconBytes = await entry.async('uint8array');
+      icon = { bytes: iconBytes, ext: /\.png$/i.test(entry.name) ? 'png' : 'webp', name: entry.name };
+    }
+  } catch (_) { /* icon stays empty */ }
+  return { meta: meta, icon: icon };
+}
+async function parseApkBytes(bytes) {
   let meta = { packageName: '', versionName: '', versionCode: 0, label: '' };
   try {
     if (typeof JSZip === 'undefined') throw new Error('ZIP reader unavailable');
@@ -1076,7 +1233,7 @@ async function parseApkFile(file) {
 const GEMINI_MODEL_FALLBACK = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-pro-latest'];
 const OPENROUTER_FREE_FALLBACK = ['nvidia/nemotron-3.5-lightning:free', 'nvidia/nemotron-3.5-super-vl:free', 'google/gemma-4-31b-it:free', 'z-ai/glm-5.3:free', 'google/gemma-4-26b-a4b-it:free', 'prime-intellect/intellect-4:free'];
 const GEMINI_SKIP_WORDS = ['tts', 'image', 'nano-banana', 'omni', 'transcribe', 'embedding', 'audio', 'live', 'native', 'computer-use', 'robotics', 'deep-research'];
-const AI_SYSTEM_PROMPT = 'You fill one Android mod release entry for the Kinetix Mods catalog. Reply with ONE JSON object only. No markdown, no extra text.\nSchema: {"name": string (app name, e.g. "Spotify Mod"), "packageName": string (Android package, e.g. "com.spotify.music"), "version": string (version name, e.g. "9.0.50.1804"), "versionCode": integer, "size": string (file size like "92 MB"), "category": one of "Games", "Tools", "Entertainment", "Widgets", "sourceBadge": one of "Official Build", "Verified Release", "Community Build", "Beta Build", "modFeatures": array of 3 to 6 short feature tags (e.g. "Premium Unlocked", "No Ads"), "changelog": string (1 to 3 short sentences on what changed), "iconUrl": string, "bannerUrl": string, "apkUrl": string, "screenshots": array of strings}.\nRules: base values on the user text and on the real Android app it names. If the app is unknown, make the best reasonable guess for name, package, version, versionCode and size. Never invent image or download URLs: use only URLs that the user gave. Leave iconUrl, bannerUrl, apkUrl as empty strings and screenshots as an empty array when the user gave no URLs. category must be exactly one of the four allowed values. modFeatures must be short title-case tags. Write changelog in simple English.';
+const AI_SYSTEM_PROMPT = 'You fill one Android mod release entry for the Kinetix Mods catalog. Reply with ONE JSON object only. No markdown, no extra text.\nSchema: {"name": string (app name, e.g. "Spotify Mod"), "packageName": string (Android package, e.g. "com.spotify.music"), "version": string (version name, e.g. "9.0.50.1804"), "versionCode": integer, "size": string (file size like "92 MB"), "category": one of "Games", "Tools", "Entertainment", "Widgets", "sourceBadge": one of "Official Build", "Verified Release", "Community Build", "Beta Build", "author": string (source or modder credit, like "Modded by Aryan Raut"; use "Aryan Raut" when the user gave no credit), "modFeatures": array of 3 to 6 short feature tags (e.g. "Premium Unlocked", "No Ads"), "changelog": string (1 to 3 short sentences on what changed)}.\nRules: base values on the user text and on the real Android app it names. If the app is unknown, make the best reasonable guess for name, package, version, versionCode and size. category must be exactly one of the four allowed values. modFeatures must be short title-case tags. Write changelog in simple English. Do not output URLs.';
 
 function geminiModels() {
   const list = (state.geminiList && state.geminiList.length) ? state.geminiList.slice() : GEMINI_MODEL_FALLBACK.slice();
@@ -1247,14 +1404,8 @@ function applyAiResult(raw) {
   const cat = CATEGORIES.find(c => c.toLowerCase() === String(r.category || '').trim().toLowerCase());
   if (cat) { $('f-category').value = cat; n++; }
   set('f-source', r.sourceBadge || r.source);
+  set('f-credit', r.author || r.credit || r.modder || r.sourceCredit);
   set('f-notes', r.changelog || r.releaseNotes || r.notes);
-  set('f-icon', r.iconUrl);
-  set('f-banner', r.bannerUrl);
-  set('f-apk', r.apkUrl);
-  if (Array.isArray(r.screenshots)) {
-    const shots = r.screenshots.map(s => String(s).trim()).filter(Boolean);
-    if (shots.length) { $('f-shots').value = shots.join('\n'); n++; }
-  }
   const feats = Array.isArray(r.modFeatures) ? r.modFeatures : (Array.isArray(r.features) ? r.features : []);
   let added = 0;
   feats.map(s => String(s).trim()).filter(Boolean).forEach(t => {
