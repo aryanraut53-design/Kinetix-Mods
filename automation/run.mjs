@@ -15,6 +15,7 @@ const CATEGORIES = ['Games', 'Tools', 'Entertainment', 'Widgets'];
 const MAX_APK_MB = Number(process.env.MAX_APK_MB || 250);
 const DRY_RUN = /^(1|true|yes)$/i.test(process.env.DRY_RUN || '');
 const INGEST_URL = (process.env.INGEST_URL || '').trim();
+const SIDECAR_URL = (process.env.SIDECAR_URL || '').trim();
 const logLines = [];
 function log(msg) { const line = String(msg); logLines.push(line); console.log(line); }
 function writeSummary() {
@@ -173,7 +174,8 @@ async function main() {
   });
   const gh = makeGitHub(cfg);
 
-  // 0. Optional: ingest an APK from a public URL into inbox/ (workflow_dispatch input).
+  // 0. Optional: ingest an APK and/or its sidecar JSON from public URLs into inbox/.
+  let ingestedApkKey = null;
   if (INGEST_URL) {
     log('Ingest URL: ' + INGEST_URL);
     if (!/^https?:\/\//i.test(INGEST_URL)) { throw new Error('INGEST_URL must start with http:// or https://'); }
@@ -200,6 +202,39 @@ async function main() {
         CacheControl: 'public, max-age=31536000',
       }));
       log('  saved ' + inboxKey + ' (' + formatSize(bytes.length) + ')');
+      ingestedApkKey = inboxKey;
+    }
+  }
+
+  if (SIDECAR_URL) {
+    log('Sidecar URL: ' + SIDECAR_URL);
+    if (!/^https?:\/\//i.test(SIDECAR_URL)) throw new Error('SIDECAR_URL must start with http:// or https://');
+    let u;
+    try { u = new URL(SIDECAR_URL); } catch (_) { throw new Error('SIDECAR_URL is not a valid URL'); }
+    let targetKey = null;
+    if (ingestedApkKey) targetKey = sidecarKeyFor(ingestedApkKey);
+    else {
+      let fileName = decodeURIComponent(u.pathname.split('/').pop() || '').trim();
+      if (!fileName) fileName = 'sidecar.json';
+      if (!/\.json$/i.test(fileName)) fileName = fileName + '.json';
+      fileName = fileName.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/-+/g, '-');
+      targetKey = inboxPrefix + fileName;
+    }
+    if (DRY_RUN) {
+      log('  [dry] would download ' + SIDECAR_URL + ' → ' + targetKey);
+    } else {
+      log('  downloading ' + SIDECAR_URL + ' …');
+      const res = await fetch(SIDECAR_URL, { redirect: 'follow' });
+      if (!res.ok) throw new Error('sidecar download failed: HTTP ' + res.status);
+      const text = await res.text();
+      try { JSON.parse(text); } catch (_) { throw new Error('sidecar is not valid JSON'); }
+      const bytes = Buffer.from(text, 'utf8');
+      await s3.send(new PutObjectCommand({
+        Bucket: bucket, Key: targetKey, Body: bytes,
+        ContentType: 'application/json',
+        CacheControl: 'public, max-age=31536000',
+      }));
+      log('  saved ' + targetKey + ' (' + formatSize(bytes.length) + ')');
     }
   }
 

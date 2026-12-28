@@ -81,7 +81,8 @@ the `Kinetix-Mods` repository. In **Actions**, open **R2 inbox auto-release** an
 1. Upload `MyMod.apk` into the `inbox/` folder of the R2 bucket (R2 dashboard → Objects →
    Upload, or `aws s3 cp MyMod.apk s3://<bucket>/inbox/ --endpoint-url https://<ACCOUNT_ID>.r2.cloudflarestorage.com`).
    Or start the workflow manually with `ingest_url` set to a public APK link; it will be
-   downloaded into `inbox/` first.
+   downloaded into `inbox/` first. Add `sidecar_url` to download the matching sidecar JSON
+   (screenshots, banner, mod features, release notes, description, minSdk) in the same run.
 2. Optional: add `MyMod.json` next to it for extra details. Optional: upload screenshots
    and a banner into `inbox/` too.
 3. Wait for the next run (≤ 30 minutes), or start the workflow manually, or run locally

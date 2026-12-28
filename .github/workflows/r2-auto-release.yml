@@ -13,6 +13,10 @@ on:
         description: 'Optional: public URL of an APK to download into inbox/ before publishing'
         type: string
         default: ''
+      sidecar_url:
+        description: 'Optional: public URL of a sidecar .json (screenshots, banner, features, notes, description)'
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -47,4 +51,5 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
           INGEST_URL: ${{ inputs.ingest_url }}
+          SIDECAR_URL: ${{ inputs.sidecar_url }}
         run: node automation/run.mjs
