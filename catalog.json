@@ -1,6 +1,38 @@
 {
   "apps": [
     {
+      "id": "learn-french-v10-4-3-26121304-apk-mod-premium-un",
+      "name": "Learn French v10 4 3 26121304 APK + MOD (Premium Unlocked)",
+      "packageName": "com.french.zeemish",
+      "version": "1.0",
+      "versionCode": 0,
+      "minSdk": 24,
+      "size": "106.7 MB",
+      "category": "Tools",
+      "iconUrl": "https://play-lh.googleusercontent.com/mqLgWYQ2cTDa1XJiXz2Y21jBJPtreM7UQh5zGfiqBmHJb-hNjfIlBiKLtwck8k-eD0ZKBaUsc3U1lg-FwEDO2g",
+      "bannerUrl": "https://play-lh.googleusercontent.com/9UxE_uchFfwWslO-mQgRGguGO7-BbyTfYCrTpGH0DT6CQeQPCRn91v4e86NXZIn9VVOa9OHaLgyDZhD85FIN",
+      "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/apks/learn-french-v10-4-3-26121304-apk-mod-premium-un.apk",
+      "sourceBadge": "Modded Build",
+      "modFeatures": [
+        "Premium Unlocked"
+      ],
+      "changelog": "Modded build v1.0.",
+      "updatedAt": "2026-12-29T12:07:07.798Z",
+      "description": "Along with our native Language, if we learn the French Language, it seems to be interesting. Then let’s start learning French and speaking French like a native speaker. Using this app, you can know French is an education-related learning app.\n\nDo you want to improve or increase your French skills and wish to talk fluently in the French Language when you speak with others, get rid of an accent, or enrich your vocabulary? Using this learn french – listening and speaking app, you can improve your French language skills and become fluent. This app is the top application for practicing French communication in a better way. And by using this app, we practice listening and speaking from real situations in our daily life. Diverse conversations: That is, everyday conversations, news, short stories, and so many here conversations start from the beginner stage, then the elementary, the intermediate, and finally in an advanced stage.\n\nBy learning the French Language, we can apply or support taking the TCF, DELF, and DALF-like exams and shows the reading function, full of subscript and translation, to help learners to follow easily. And have plenty of topics ranging from greeting self-introduction to small talks at work. And learn advanced French through the news and also learn French through interesting stories like – The Fairies, Little Red Riding Hood, and so on. By using this app, you can not only learn the French Language speaking skills and speaking style, pronunciation, the way to break and improve the listening skill and innovation of native speakers. Along with this also learned helpful phrases to communicate in daily talking and a group of vocabulary.\n\nLike so many apps, this French listening and speaking app also has advanced features like – Common conversations, show or hide transcript, and translation. More than 750 lessons about everyday French conversation in daily life along with the audio file. Playlist mode, practice game. Learn French through news and stories.",
+      "author": "Aryan Raut",
+      "screenshots": [
+        "https://play-lh.googleusercontent.com/l7XTkQAOSrM2lLGm65Q6Ly7Al9k3FDQrpQux5TH-L37PlStU45V-_o7RwGvYftU9IKK1Xd2uJzi7J99xmBto",
+        "https://play-lh.googleusercontent.com/-NSVUtg7kIofw81ymYNnLIetaeOfaRwI6BwgpYbh-YWFmSoEALM2ZOLGfDqHv9FguMRHOQp7Tm3cKav1NFcAnFs",
+        "https://play-lh.googleusercontent.com/zQDz9fQN5oA7B39mgsX3-wqfAFqo0Z6yTmgtPoP93et8Lcw-OHNdZmhKfmBhCySvgWvqQxUzFnfT_JNVngT79w",
+        "https://play-lh.googleusercontent.com/hW5iJo4dY-szTy5sD9mVpW5KDjAplMFoG4TtF-iPVIUHxgpcGFnmH5GnGawJIiWl190aVGwc4nFsMe9ffV0q",
+        "https://play-lh.googleusercontent.com/IS4PI-C53lytB-eV55Y0hStJxqnf7OhgrxX3P1_p4x0vJ_CQfkyvDAR_7Dn_3HZkhOVCproM10QoXFH3gPc",
+        "https://play-lh.googleusercontent.com/wCKic1EBjHvqh7kBlNMy1C6El80qf9SIlTmbTeam5_BPP8U0sNiC9HrR01YYNgGRya8DFvDU0FOgkVUTmH7ZmA",
+        "https://play-lh.googleusercontent.com/JTbOHPr1PeEjSqdVh8PkZaChC6Dgs7lHZ2I6H9vcQ1O61l4NMA7fvnXt3x1MVaguJdPB1-Rc3Jp4mbmditdlng",
+        "https://play-lh.googleusercontent.com/Jz1mw7fLs5VP0-lPV4kJYRhaz7uiGE9QcuWBhOGzPu0D1xIo_5hH5UBceMZihT3LLDz1bBsYMOp0AfIx06F0yw"
+      ],
+      "platform": "Android"
+    },
+    {
       "id": "kick-the-buddy-second-kick-mod-apk-v1-14-1531-mo",
       "name": "Kick The Buddy Second Kick MOD APK v1 14 1531 (Money, All Unlocked)",
       "packageName": "com.playgendary.ktbremaster",
