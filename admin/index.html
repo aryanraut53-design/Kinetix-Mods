@@ -65,6 +65,10 @@
         <svg class="h-4 w-4 text-cherry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
         Import APK / JSON
       </button>
+      <button onclick="openOtaModal()" class="inline-flex items-center gap-2 rounded-xl border border-cherry/20 bg-white px-3.5 py-2 text-sm font-semibold text-ink hover:bg-cherry-blush transition">
+        <svg class="h-4 w-4 text-cherry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/></svg>
+        OTA Updates
+      </button>
       <button onclick="openExport()" class="inline-flex items-center gap-2 rounded-xl border border-cherry/20 bg-white px-3.5 py-2 text-sm font-semibold text-ink hover:bg-cherry-blush transition">
         <svg class="h-4 w-4 text-cherry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 3h-7v7"/><path d="m21 3-9 9"/></svg>
         JSON
@@ -83,6 +87,7 @@
     <div class="grid grid-cols-2 gap-2">
       <button onclick="openSettings()" class="rounded-xl border border-cherry/20 px-3 py-2 text-sm font-semibold">GitHub Settings</button>
       <button onclick="openImport()" class="rounded-xl border border-cherry/20 px-3 py-2 text-sm font-semibold">Import APK / JSON</button>
+      <button onclick="openOtaModal()" class="rounded-xl border border-cherry/20 px-3 py-2 text-sm font-semibold">OTA Updates</button>
       <button onclick="openExport()" class="rounded-xl border border-cherry/20 px-3 py-2 text-sm font-semibold">JSON Preview</button>
       <button onclick="publish()" class="rounded-xl bg-cherry px-3 py-2 text-sm font-bold text-white">Publish Live</button>
     </div>
@@ -337,6 +342,107 @@
     </div>
     <div class="flex justify-end gap-2 border-t border-cherry/10 bg-porcelain px-6 py-4">
       <button onclick="closeModal('importModal')" class="rounded-xl border border-cherry/20 bg-white px-4 py-2.5 text-sm font-semibold">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ OTA UPDATES MODAL ============ -->
+<div id="otaModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 p-4">
+  <div class="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-cherry/15 bg-white shadow-2xl">
+    <div class="flex items-center justify-between border-b border-cherry/10 px-6 py-4">
+      <div>
+        <h2 class="text-lg font-extrabold">OTA Release Manager</h2>
+        <p class="text-xs text-slate">Publishes <code>ota.json</code> directly to GitHub. Android app reads this live.</p>
+      </div>
+      <button onclick="closeModal('otaModal')" class="rounded-lg p-2 text-slate hover:bg-cherry-blush" aria-label="Close">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+      <!-- Channel tabs + live status -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex rounded-xl border border-cherry/15 bg-cherry-blush/50 p-1">
+          <button type="button" id="otaTabStable" onclick="switchOtaChannel('stable')" class="rounded-lg bg-cherry px-4 py-1.5 text-xs font-bold text-white transition">Stable</button>
+          <button type="button" id="otaTabBeta" onclick="switchOtaChannel('beta')" class="rounded-lg px-4 py-1.5 text-xs font-bold text-slate transition hover:text-ink">Beta</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="otaSyncBadge" class="inline-flex items-center gap-1.5 rounded-full border border-cherry/15 bg-cherry-blush px-2.5 py-1 text-[11px] font-semibold text-cherry-dark">Not loaded</span>
+          <button type="button" onclick="loadOta()" id="otaLoadBtn" class="rounded-xl border border-cherry/20 bg-white px-3 py-1.5 text-xs font-semibold hover:bg-cherry-blush transition">Load from GitHub</button>
+        </div>
+      </div>
+
+      <!-- APK upload + auto SHA-256 -->
+      <div class="rounded-2xl border border-cherry/20 bg-porcelain/70 p-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p class="text-sm font-extrabold">Store APK Upload <span class="font-semibold text-slate">(auto SHA-256)</span></p>
+            <p class="text-[11px] text-slate">Reads version name, version code, size, and computes the real SHA-256 checksum locally before uploading.</p>
+          </div>
+          <label class="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-cherry px-3.5 py-2 text-xs font-bold text-white shadow-card hover:bg-cherry-dark transition">
+            Choose Store APK
+            <input id="ota-apk-file" type="file" accept=".apk,application/vnd.android.package-archive" class="hidden" onchange="handleOtaApk(this.files[0]); this.value='';" />
+          </label>
+        </div>
+        <div id="otaApkState" class="mt-2.5 rounded-xl border border-cherry/10 bg-white px-3 py-2 text-[11px] text-slate">No APK selected for upload. You can also paste a direct HTTPS APK URL below.</div>
+      </div>
+
+      <!-- Release metadata -->
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <label class="block"><span class="mb-1 block text-xs font-bold uppercase tracking-wide text-slate">Version Name *</span>
+          <input id="ota-version" placeholder="1.1.0" class="w-full rounded-xl border border-cherry/15 px-3 py-2 font-mono text-sm" /></label>
+        <label class="block"><span class="mb-1 block text-xs font-bold uppercase tracking-wide text-slate">Version Code</span>
+          <input id="ota-versionCode" type="number" min="0" placeholder="2" class="w-full rounded-xl border border-cherry/15 px-3 py-2 font-mono text-sm" /></label>
+        <label class="block"><span class="mb-1 block text-xs font-bold uppercase tracking-wide text-slate">Min Supported</span>
+          <input id="ota-minVersion" placeholder="1.0.0" class="w-full rounded-xl border border-cherry/15 px-3 py-2 font-mono text-sm" /></label>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <label class="block"><span class="mb-1 block text-xs font-bold uppercase tracking-wide text-slate">Release Title</span>
+          <input id="ota-title" placeholder="Security & Performance Update" class="w-full rounded-xl border border-cherry/15 px-3 py-2 text-sm" /></label>
+        <label class="block"><span class="mb-1 block text-xs font-bold uppercase tracking-wide text-slate">Release Date</span>
+          <input id="ota-date" type="date" class="w-full rounded-xl border border-cherry/15 px-3 py-2 text-sm" /></label>
+      </div>
+
+      <label class="block"><span class="mb-1 block text-xs font-bold uppercase tracking-wide text-slate">Direct APK Download URL *</span>
+        <input id="ota-url" placeholder="https://github.com/.../KinetixMods-1.1.0.apk" class="w-full rounded-xl border border-cherry/15 px-3 py-2 font-mono text-xs" /></label>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <label class="block sm:col-span-2"><span class="mb-1 block text-xs font-bold uppercase tracking-wide text-slate">SHA-256 Checksum</span>
+          <input id="ota-sha256" placeholder="Auto-computed when APK is selected" class="w-full rounded-xl border border-cherry/15 px-3 py-2 font-mono text-xs" /></label>
+        <label class="block"><span class="mb-1 block text-xs font-bold uppercase tracking-wide text-slate">Size (bytes)</span>
+          <input id="ota-size" type="number" min="0" placeholder="0" class="w-full rounded-xl border border-cherry/15 px-3 py-2 font-mono text-xs" /></label>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <label class="flex items-center justify-between rounded-xl border border-cherry/15 bg-white px-3.5 py-2.5">
+          <div>
+            <p class="text-xs font-bold text-ink">Mandatory Update</p>
+            <p class="text-[11px] text-slate">Blocks app until updated</p>
+          </div>
+          <input id="ota-mandatory" type="checkbox" class="h-4 w-4 accent-cherry" />
+        </label>
+        <div class="rounded-xl border border-cherry/15 bg-white px-3.5 py-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-ink">Staged Rollout</span>
+            <span id="otaRolloutLabel" class="font-mono text-xs font-bold text-cherry">100%</span>
+          </div>
+          <input id="ota-rollout" type="range" min="1" max="100" value="100" oninput="$('otaRolloutLabel').textContent = this.value + '%'" class="mt-1 w-full accent-cherry" />
+        </div>
+      </div>
+
+      <label class="block"><span class="mb-1 block text-xs font-bold uppercase tracking-wide text-slate">Changelog <span class="font-medium normal-case text-slate">(one item per line)</span></span>
+        <textarea id="ota-changelog" rows="4" placeholder="Improved startup speed&#10;Fixed download retry bug" class="w-full rounded-xl border border-cherry/15 px-3.5 py-2.5 text-xs"></textarea></label>
+
+      <div class="rounded-xl border border-cherry/10 bg-cherry-blush/60 p-3 text-[11px] text-cherry-dark">
+        <b>Live endpoint read by the app:</b> <code id="otaEndpointPreview" class="break-all font-mono"></code>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-cherry/10 bg-porcelain px-6 py-4">
+      <button type="button" onclick="clearOtaChannel()" class="text-xs font-semibold text-slate hover:text-cherry">Clear channel</button>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('otaModal')" class="rounded-xl border border-cherry/20 bg-white px-4 py-2 text-sm font-semibold">Close</button>
+        <button type="button" id="otaPublishBtn" onclick="publishOta()" class="rounded-xl bg-cherry px-4 py-2 text-sm font-bold text-white shadow-card hover:bg-cherry-dark transition disabled:opacity-60">Publish OTA Live</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1776,14 +1882,205 @@ function downloadExport() {
   toast('Downloaded catalog.json.', 'ok');
 }
 
+/* ---------- OTA Release Manager (GitHub Contents API: ota.json) ---------- */
+const OTA_PATH = 'ota.json';
+const otaState = {
+  channel: 'stable',
+  sha: null,
+  loaded: false,
+  pendingApk: null,
+  data: { updatedAt: '', publishedBy: 'Kinetix Admin', channels: { stable: null, beta: null } },
+};
+function otaEndpointUrl() {
+  const s = state.settings;
+  return 'https://raw.githubusercontent.com/' + (s.owner || '<user>') + '/' + (s.repo || '<repo>') + '/' + (s.branch || 'main') + '/' + OTA_PATH;
+}
+function openOtaModal() {
+  $('otaEndpointPreview').textContent = otaEndpointUrl();
+  switchOtaChannel(otaState.channel);
+  openModal('otaModal');
+  if (state.settings.owner && state.settings.repo && !otaState.loaded) loadOta(true);
+}
+function switchOtaChannel(ch) {
+  otaState.channel = ch === 'beta' ? 'beta' : 'stable';
+  const active = 'rounded-lg bg-cherry px-4 py-1.5 text-xs font-bold text-white transition';
+  const idle = 'rounded-lg px-4 py-1.5 text-xs font-bold text-slate transition hover:text-ink';
+  $('otaTabStable').className = otaState.channel === 'stable' ? active : idle;
+  $('otaTabBeta').className = otaState.channel === 'beta' ? active : idle;
+  otaState.pendingApk = null;
+  $('otaApkState').textContent = 'No APK selected for upload. You can also paste a direct HTTPS APK URL below.';
+  renderOtaForm();
+}
+function renderOtaForm() {
+  const slot = (otaState.data.channels && otaState.data.channels[otaState.channel]) || null;
+  $('ota-version').value = slot ? (slot.version || '') : '';
+  $('ota-versionCode').value = slot && slot.versionCode ? String(slot.versionCode) : '';
+  $('ota-minVersion').value = slot ? (slot.minVersion || '') : '';
+  $('ota-title').value = slot ? (slot.title || '') : '';
+  $('ota-date').value = slot && slot.releaseDate ? slot.releaseDate : new Date().toISOString().slice(0, 10);
+  $('ota-url').value = slot ? (slot.downloadUrl || '') : '';
+  $('ota-sha256').value = slot ? (slot.sha256 || '') : '';
+  $('ota-size').value = slot && slot.sizeBytes ? String(slot.sizeBytes) : '';
+  $('ota-mandatory').checked = !!(slot && slot.mandatory);
+  const r = slot && slot.rollout ? Math.min(100, Math.max(1, Number(slot.rollout))) : 100;
+  $('ota-rollout').value = String(r);
+  $('otaRolloutLabel').textContent = r + '%';
+  $('ota-changelog').value = slot && Array.isArray(slot.changelog) ? slot.changelog.join('\n') : '';
+  $('otaSyncBadge').textContent = otaState.loaded ? (slot ? ('Live: v' + (slot.version || '?')) : 'Empty channel') : 'Not loaded';
+}
+async function computeSha256Hex(bytes) {
+  const hash = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function handleOtaApk(file) {
+  if (!file) return;
+  $('otaApkState').textContent = 'Reading APK metadata and computing SHA-256…';
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const sha256 = await computeSha256Hex(bytes);
+    const meta = await parseApkBytes(bytes);
+    otaState.pendingApk = { bytes, name: file.name, sha256 };
+    if (meta.versionName) $('ota-version').value = meta.versionName;
+    if (meta.versionCode) $('ota-versionCode').value = String(meta.versionCode);
+    $('ota-sha256').value = sha256;
+    $('ota-size').value = String(bytes.length);
+    if (!$('ota-date').value) $('ota-date').value = new Date().toISOString().slice(0, 10);
+    if (!$('ota-title').value && meta.versionName) $('ota-title').value = 'Kinetix Mods v' + meta.versionName;
+    $('otaApkState').textContent = 'Ready: ' + file.name + ' (' + (bytes.length / 1048576).toFixed(1) + ' MB) · SHA-256: ' + sha256.slice(0, 16) + '…';
+    toast('APK parsed & SHA-256 computed.', 'ok');
+  } catch (e) {
+    $('otaApkState').textContent = 'Could not read APK: ' + e.message;
+    toast('APK read failed: ' + e.message, 'err');
+  }
+}
+async function loadOta(silent) {
+  const s = state.settings;
+  if (!s.owner || !s.repo) {
+    if (!silent) { openSettings(); toast('Configure GitHub settings first.', 'warn'); }
+    return;
+  }
+  $('otaLoadBtn').disabled = true;
+  try {
+    const ref = encodeURIComponent(s.branch || 'main');
+    const res = await ghFetch('contents/' + OTA_PATH + '?ref=' + ref);
+    if (res.status === 404) {
+      otaState.sha = null;
+      otaState.loaded = true;
+      otaState.data = { updatedAt: '', publishedBy: 'Kinetix Admin', channels: { stable: null, beta: null } };
+      renderOtaForm();
+      if (!silent) toast('ota.json does not exist yet. Fill the form and click Publish OTA Live.', 'info');
+      return;
+    }
+    if (!res.ok) throw new Error(await ghError(res));
+    const d = await res.json();
+    const parsed = JSON.parse(b64decode(d.content || '{}') || '{}');
+    otaState.sha = d.sha || null;
+    otaState.loaded = true;
+    otaState.data = {
+      updatedAt: parsed.updatedAt || '',
+      publishedBy: parsed.publishedBy || 'Kinetix Admin',
+      channels: {
+        stable: (parsed.channels && parsed.channels.stable) || null,
+        beta: (parsed.channels && parsed.channels.beta) || null,
+      },
+    };
+    renderOtaForm();
+    if (!silent) toast('Loaded OTA manifest from GitHub.', 'ok');
+  } catch (e) {
+    if (!silent) toast('OTA load failed: ' + e.message, 'err');
+  } finally {
+    $('otaLoadBtn').disabled = false;
+  }
+}
+function clearOtaChannel() {
+  if (!confirm('Clear the ' + otaState.channel + ' OTA channel? Click "Publish OTA Live" to apply live.')) return;
+  otaState.data.channels[otaState.channel] = null;
+  otaState.pendingApk = null;
+  renderOtaForm();
+  toast('Channel cleared in draft. Press Publish OTA Live to update GitHub.', 'info');
+}
+async function publishOta() {
+  const s = state.settings;
+  if (!s.owner || !s.repo || !s.token) {
+    openSettings();
+    toast('Set GitHub username, repo, and PAT to publish OTA.', 'warn');
+    return;
+  }
+  const btn = $('otaPublishBtn');
+  btn.disabled = true;
+  btn.textContent = 'Publishing…';
+  try {
+    const ch = otaState.channel;
+    const version = $('ota-version').value.trim().replace(/^v/i, '');
+    let downloadUrl = $('ota-url').value.trim();
+
+    if (otaState.pendingApk) {
+      if (!version) throw new Error('Enter a Version Name before uploading the APK.');
+      const remotePath = 'ota/KinetixMods-' + ch + '-' + version.replace(/[^a-zA-Z0-9._-]/g, '_') + '.apk';
+      $('otaApkState').textContent = 'Uploading ' + remotePath + ' to GitHub…';
+      const up = await uploadRepoFile(remotePath, otaState.pendingApk.bytes, 'chore(ota): upload ' + ch + ' v' + version + ' APK');
+      downloadUrl = up.url;
+      $('ota-url').value = downloadUrl;
+      otaState.pendingApk = null;
+      $('otaApkState').textContent = 'Uploaded to GitHub: ' + remotePath;
+    }
+
+    if (version && downloadUrl) {
+      const notes = $('ota-changelog').value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      otaState.data.channels[ch] = {
+        version,
+        versionCode: Number($('ota-versionCode').value) || 0,
+        minVersion: $('ota-minVersion').value.trim().replace(/^v/i, ''),
+        channel: ch,
+        title: $('ota-title').value.trim() || ('Kinetix Mods v' + version),
+        releaseDate: $('ota-date').value || new Date().toISOString().slice(0, 10),
+        downloadUrl,
+        sha256: $('ota-sha256').value.trim().toLowerCase(),
+        sizeBytes: Number($('ota-size').value) || 0,
+        mandatory: !!$('ota-mandatory').checked,
+        rollout: Math.min(100, Math.max(1, Number($('ota-rollout').value) || 100)),
+        changelog: notes,
+        source: 'Admin Panel OTA',
+      };
+    } else if (version || downloadUrl) {
+      throw new Error('Both Version Name and Direct APK URL are required (or clear channel to disable).');
+    }
+
+    otaState.data.updatedAt = new Date().toISOString();
+    otaState.data.publishedBy = 'Kinetix Admin';
+    const branch = s.branch || 'main';
+    const ref = encodeURIComponent(branch);
+    const body = {
+      message: 'chore(ota): publish ' + ch + (version ? (' v' + version) : ' update') + ' via Kinetix Admin',
+      content: b64encode(JSON.stringify(otaState.data, null, 2) + '\n'),
+      branch,
+    };
+    const head = await ghFetch('contents/' + OTA_PATH + '?ref=' + ref);
+    if (head.ok) { const d = await head.json(); body.sha = d.sha; otaState.sha = d.sha; }
+    else if (head.status !== 404) throw new Error(await ghError(head));
+    const res = await ghFetch('contents/' + OTA_PATH, { method: 'PUT', body: JSON.stringify(body) });
+    if (!res.ok) throw new Error(await ghError(res));
+    const out = await res.json();
+    otaState.sha = (out.content && out.content.sha) || otaState.sha;
+    otaState.loaded = true;
+    renderOtaForm();
+    toast('OTA ' + ch + ' published live to GitHub!', 'ok');
+  } catch (e) {
+    toast('OTA publish failed: ' + e.message, 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Publish OTA Live';
+  }
+}
+
 /* ---------- Boot ---------- */
 document.addEventListener('DOMContentLoaded', () => {
   // Close modals on backdrop click
-  ['settingsModal', 'formModal', 'importModal', 'exportModal'].forEach(id => {
+  ['settingsModal', 'formModal', 'importModal', 'exportModal', 'otaModal'].forEach(id => {
     $(id).addEventListener('click', e => { if (e.target === $(id)) closeModal(id); });
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') ['settingsModal', 'formModal', 'importModal', 'exportModal'].forEach(id => {
+    if (e.key === 'Escape') ['settingsModal', 'formModal', 'importModal', 'exportModal', 'otaModal'].forEach(id => {
       if (!$(id).classList.contains('hidden')) closeModal(id);
     });
   });

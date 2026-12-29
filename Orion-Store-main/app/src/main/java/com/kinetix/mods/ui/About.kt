@@ -145,35 +145,511 @@ private fun DevCoin(vm: MainViewModel, profile: DevProfile, slots: List<String>,
 @Composable
 fun AboutTab(vm: MainViewModel, padding: PaddingValues) {
     val cs = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding).padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.height(28.dp))
-        Box(Modifier.size(96.dp).clip(RoundedCornerShape(26.dp)).background(cs.surfaceContainer).border(1.dp, cs.outlineVariant, RoundedCornerShape(26.dp)), contentAlignment = Alignment.Center) {
-            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_kinetix_logo), stringResource(R.string.app_name), Modifier.fillMaxSize().clip(RoundedCornerShape(26.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+    val s = LocalS.current
+    val d = LocalD.current
+    val clip = LocalClipboardManager.current
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val still = s.calm || s.disableAnimations
+    val haloSpin by if (still) remember { mutableFloatStateOf(0f) } else rememberInfiniteTransition(label = "devHalo").animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(28_000, easing = LinearEasing)),
+        label = "devHaloSpin"
+    )
+    var copiedReport by remember { mutableStateOf(false) }
+    var copiedPkg by remember { mutableStateOf(false) }
+    var consoleOpen by remember { mutableStateOf(false) }
+    var showSupport by remember { mutableStateOf(false) }
+
+    val profile = vm.config?.devProfile ?: Defaults.DEV_PROFILE
+    val socials = vm.config?.socials ?: Defaults.DEV_SOCIALS
+    val donation = vm.config?.donation ?: Defaults.DONATION
+    val pkgName = ctx.packageName
+    val primaryAbi = remember { Build.SUPPORTED_ABIS.firstOrNull().orEmpty().ifEmpty { "unknown" } }
+    val deviceSummary = remember(pkgName, s.theme) {
+        buildString {
+            appendLine("Kinetix Mods v$STORE_VERSION ($pkgName)")
+            appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
+            appendLine("Android: ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
+            appendLine("ABIs: ${Build.SUPPORTED_ABIS.joinToString()}")
+            append("Theme: ${s.theme}")
         }
-        Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = cs.onSurface)
-        Text("THE MODDING DEVIL", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = cs.primary, letterSpacing = 2.sp)
-        Spacer(Modifier.height(24.dp))
-        Surface(shape = RoundedCornerShape(20.dp), color = cs.surfaceContainer, border = BorderStroke(1.dp, cs.outlineVariant), modifier = Modifier.fillMaxWidth().widthIn(max = 560.dp)) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Version", style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
-                    Text(STORE_VERSION, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Developer", style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
-                    Text("Aryan Raut", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Package", style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
-                    Text("com.kinetix.mods", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+    }
+    val syncing = vm.loading || vm.refreshing
+    val hasUpdates = vm.updates.isNotEmpty()
+    val burstShape = MaterialShapes.SoftBurst.toShape()
+    val cookieShape = MaterialShapes.Cookie12Sided.toShape()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(padding)
+            .padding(horizontal = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Spacer(Modifier.height(6.dp))
+
+        // 1. Expressive Hero Banner
+        Surface(
+            modifier = Modifier.fillMaxWidth().widthIn(max = 580.dp),
+            shape = RoundedCornerShape(32.dp),
+            color = cs.surfaceContainer,
+            border = BorderStroke(1.dp, cs.outlineVariant),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(
+                                cs.primary.copy(alpha = if (cs.isLight) 0.11f else 0.18f),
+                                cs.surfaceContainer,
+                                cs.secondaryContainer.copy(alpha = if (cs.isLight) 0.45f else 0.22f),
+                            )
+                        )
+                    )
+                    .padding(20.dp)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    // Status badges
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(cs.primary.copy(alpha = 0.14f))
+                                .padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Icon(Sym.Terminal, null, Modifier.size(13.dp), tint = cs.primary)
+                            Text("DEV HUB", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, color = cs.primary, letterSpacing = 1.sp)
+                        }
+                        Text(
+                            "v$STORE_VERSION",
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(cs.surfaceContainerLowest.copy(alpha = 0.78f))
+                                .border(1.dp, cs.outlineVariant, CircleShape)
+                                .padding(horizontal = 10.dp, vertical = 5.dp),
+                            fontFamily = FontFamily.Monospace,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = cs.onSurface,
+                        )
+                    }
+
+                    Spacer(Modifier.height(14.dp))
+
+                    // Animated halo + logo
+                    Box(Modifier.size(126.dp), contentAlignment = Alignment.Center) {
+                        Box(
+                            Modifier
+                                .size(120.dp)
+                                .graphicsLayer { rotationZ = haloSpin }
+                                .background(cs.primary.copy(alpha = if (cs.isLight) 0.18f else 0.26f), burstShape)
+                        )
+                        Box(
+                            Modifier
+                                .size(88.dp)
+                                .clip(RoundedCornerShape(26.dp))
+                                .background(cs.surfaceContainerLowest)
+                                .border(2.dp, cs.primary.copy(alpha = 0.35f), RoundedCornerShape(26.dp)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            androidx.compose.foundation.Image(
+                                androidx.compose.ui.res.painterResource(R.drawable.ic_kinetix_logo),
+                                stringResource(R.string.app_name),
+                                Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp)),
+                                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = cs.onSurface,
+                    )
+                    Text(
+                        "THE MODDING DEVIL",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = cs.primary,
+                        letterSpacing = 2.4.sp,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "Find it, inspect it, download it, install it.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+
+                    Spacer(Modifier.height(18.dp))
+
+                    // Quick actions
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Button(
+                            onClick = { vm.haptic(H.SELECTION); vm.reload() },
+                            modifier = Modifier.weight(1.1f).heightIn(min = 46.dp),
+                            enabled = !syncing,
+                            shapes = ButtonDefaults.shapes(),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        ) {
+                            if (syncing) {
+                                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = cs.onPrimary)
+                            } else {
+                                Icon(Sym.RocketLaunch, null, Modifier.size(16.dp))
+                            }
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (syncing) "Syncing" else "Sync", maxLines = 1, fontWeight = FontWeight.Bold)
+                        }
+                        FilledTonalButton(
+                            onClick = { vm.haptic(H.SELECTION); vm.open(Overlay.SOURCES) },
+                            modifier = Modifier.weight(1f).heightIn(min = 46.dp),
+                            shapes = ButtonDefaults.shapes(),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                        ) {
+                            Icon(Sym.Code, null, Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Sources", maxLines = 1, fontWeight = FontWeight.Bold)
+                        }
+                        FilledTonalButton(
+                            onClick = { vm.haptic(H.SELECTION); vm.open(Overlay.SETTINGS) },
+                            modifier = Modifier.weight(1f).heightIn(min = 46.dp),
+                            shapes = ButtonDefaults.shapes(),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                        ) {
+                            Icon(Sym.Palette, null, Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Settings", maxLines = 1, fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
             }
         }
-        Spacer(Modifier.height(20.dp))
-        Text("Simple mod store. Find it, download it, install it.", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(24.dp))
+
+        // 2. Live Store Pulse (3 compact stat cards)
+        Row(
+            modifier = Modifier.fillMaxWidth().widthIn(max = 580.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            DevStatCard(
+                modifier = Modifier.weight(1f),
+                label = "Catalog",
+                value = d.apps.size.toString(),
+                icon = Sym.GridView,
+                accent = false,
+            )
+            DevStatCard(
+                modifier = Modifier.weight(1f),
+                label = "Tracked",
+                value = d.appLibrary.size.toString(),
+                icon = Sym.Android,
+                accent = false,
+            )
+            DevStatCard(
+                modifier = Modifier.weight(1f),
+                label = "Updates",
+                value = vm.updates.size.toString(),
+                icon = Sym.Bolt,
+                accent = hasUpdates,
+            )
+        }
+
+        // 2b. Corporate OTA Software Update Card
+        OtaSettingsCard(vm, showAdvanced = true)
+
+        // 3. Developer Profile & Links
+        Surface(
+            modifier = Modifier.fillMaxWidth().widthIn(max = 580.dp),
+            shape = RoundedCornerShape(24.dp),
+            color = cs.surfaceContainer,
+            border = BorderStroke(1.dp, cs.outlineVariant),
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Box(
+                        Modifier
+                            .size(56.dp)
+                            .clip(cookieShape)
+                            .background(cs.primary.copy(alpha = 0.14f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            profile.name.ifEmpty { "A" }.take(1).uppercase(),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Black,
+                            color = cs.primary,
+                        )
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(profile.name.ifEmpty { "Aryan Raut" }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = cs.onSurface)
+                            Icon(Sym.Verified, null, Modifier.size(16.dp), tint = cs.primary)
+                        }
+                        Text(
+                            profile.bio.ifEmpty { "Creator & Lead Developer · Kinetix Mods" },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cs.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (socials.github.isNotEmpty()) DevLinkChip("GitHub", Sym.Code) { vm.haptic(H.LIGHT); vm.tracker.open(socials.github) }
+                    if (socials.x.isNotEmpty()) DevLinkChip("X", Sym.OpenInNew) { vm.haptic(H.LIGHT); vm.tracker.open(socials.x) }
+                    if (socials.discord.isNotEmpty()) DevLinkChip("Discord", Sym.AutoAwesome) { vm.haptic(H.LIGHT); vm.tracker.open(socials.discord) }
+                    DevLinkChip("Support", Sym.Favorite, highlight = true) { vm.haptic(H.SELECTION); showSupport = true }
+                }
+            }
+        }
+
+        // 4. Device & Runtime Telemetry
+        Surface(
+            modifier = Modifier.fillMaxWidth().widthIn(max = 580.dp),
+            shape = RoundedCornerShape(24.dp),
+            color = cs.surfaceContainer,
+            border = BorderStroke(1.dp, cs.outlineVariant),
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(34.dp).clip(CircleShape).background(cs.primary.copy(alpha = 0.12f)),
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(Sym.Shield, null, Modifier.size(18.dp), tint = cs.primary) }
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Device & runtime", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text("Live environment snapshot", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                    }
+                    FilledTonalButton(
+                        onClick = {
+                            clip.setText(AnnotatedString(deviceSummary))
+                            copiedReport = true
+                            vm.haptic(H.SUCCESS)
+                            scope.launch { delay(2000); copiedReport = false }
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        Icon(if (copiedReport) Sym.Check else Sym.ContentCopy, null, Modifier.size(14.dp), tint = if (copiedReport) Safe else cs.onSecondaryContainer)
+                        Spacer(Modifier.width(5.dp))
+                        Text(if (copiedReport) "Copied" else "Copy", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DevSpecPill("Model", Build.MODEL, Modifier.weight(1f))
+                    DevSpecPill("Android", "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})", Modifier.weight(1f))
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DevSpecPill("Primary ABI", primaryAbi, Modifier.weight(1f))
+                    DevSpecPill("Theme", s.theme.replaceFirstChar { it.uppercase() }, Modifier.weight(1f))
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(cs.surfaceContainerLowest)
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text("Active feed", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+                    Text(
+                        vm.mirrorSource.ifEmpty { "Default catalog" },
+                        style = MaterialTheme.typography.labelMedium,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        color = cs.primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+
+        // 5. Build & Package Specs
+        Surface(
+            modifier = Modifier.fillMaxWidth().widthIn(max = 580.dp),
+            shape = RoundedCornerShape(24.dp),
+            color = cs.surfaceContainer,
+            border = BorderStroke(1.dp, cs.outlineVariant),
+        ) {
+            Column(Modifier.padding(vertical = 6.dp)) {
+                DevInfoRow("Version", STORE_VERSION, mono = true)
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = cs.outlineVariant)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            clip.setText(AnnotatedString(pkgName))
+                            copiedPkg = true
+                            vm.haptic(H.SUCCESS)
+                            scope.launch { delay(1800); copiedPkg = false }
+                        }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text("Package", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(pkgName, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = cs.onSurface)
+                        Icon(if (copiedPkg) Sym.Check else Sym.ContentCopy, "Copy package", Modifier.size(14.dp), tint = if (copiedPkg) Safe else cs.onSurfaceVariant)
+                    }
+                }
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = cs.outlineVariant)
+                DevInfoRow("Developer", profile.name.ifEmpty { "Aryan Raut" })
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = cs.outlineVariant)
+                DevInfoRow("Stack", "Kotlin · Compose · M3E")
+            }
+        }
+
+        // 6. Expandable Developer Console (re-exposes DevTools cleanly)
+        Surface(
+            modifier = Modifier.fillMaxWidth().widthIn(max = 580.dp),
+            shape = RoundedCornerShape(24.dp),
+            color = if (consoleOpen) cs.surfaceContainerHigh else cs.surfaceContainer,
+            border = BorderStroke(1.dp, if (consoleOpen) cs.primary.copy(alpha = 0.45f) else cs.outlineVariant),
+        ) {
+            Column {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { vm.haptic(H.SELECTION); consoleOpen = !consoleOpen }
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(cs.primary.copy(alpha = 0.14f)),
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(Sym.BugReport, null, Modifier.size(20.dp), tint = cs.primary) }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Developer Console", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = cs.onSurface)
+                        Text("GitHub quota, debugger, package lookup & raw JSON", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                    }
+                    Icon(if (consoleOpen) Sym.ExpandLess else Sym.ExpandMore, null, tint = cs.onSurfaceVariant)
+                }
+                AnimatedVisibility(consoleOpen) {
+                    Column(Modifier.padding(bottom = 12.dp)) {
+                        HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), color = cs.outlineVariant)
+                        DevTools(vm)
+                    }
+                }
+            }
+        }
+
+        // Footer
+        Text(
+            "Simple, transparent, built for modders.",
+            modifier = Modifier.padding(top = 4.dp, bottom = 20.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = cs.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
+
+    if (showSupport) DonationSheet(vm, donation) { showSupport = false }
+}
+
+@Composable
+private fun DevStatCard(modifier: Modifier, label: String, value: String, icon: ImageVector, accent: Boolean) {
+    val cs = MaterialTheme.colorScheme
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(22.dp),
+        color = if (accent) cs.primaryContainer.copy(alpha = if (cs.isLight) 0.14f else 0.45f) else cs.surfaceContainer,
+        border = BorderStroke(1.dp, if (accent) cs.primary.copy(alpha = 0.45f) else cs.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(icon, null, Modifier.size(18.dp), tint = if (accent) cs.primary else cs.onSurfaceVariant)
+            Text(
+                value,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Black,
+                fontFamily = FontFamily.Monospace,
+                color = if (accent) cs.primary else cs.onSurface,
+                maxLines = 1,
+            )
+            Text(label, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun DevSpecPill(label: String, value: String, modifier: Modifier = Modifier) {
+    val cs = MaterialTheme.colorScheme
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(cs.surfaceContainerLowest)
+            .border(1.dp, cs.outlineVariant.copy(alpha = 0.65f), RoundedCornerShape(14.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant, maxLines = 1)
+        Text(value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun DevInfoRow(label: String, value: String, mono: Boolean = false) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+        Text(
+            value,
+            style = MaterialTheme.typography.bodyMedium,
+            fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default,
+            fontWeight = FontWeight.Bold,
+            color = cs.onSurface,
+        )
+    }
+}
+
+@Composable
+private fun DevLinkChip(label: String, icon: ImageVector, highlight: Boolean = false, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    AssistChip(
+        onClick = onClick,
+        label = { Text(label, fontWeight = FontWeight.Bold) },
+        leadingIcon = { Icon(icon, null, Modifier.size(16.dp)) },
+        shape = CircleShape,
+        border = if (highlight) null else BorderStroke(1.dp, cs.outlineVariant),
+        colors = AssistChipDefaults.assistChipColors(
+            containerColor = if (highlight) cs.primary else cs.surfaceContainerLowest,
+            labelColor = if (highlight) cs.onPrimary else cs.onSurface,
+            leadingIconContentColor = if (highlight) cs.onPrimary else cs.primary,
+        ),
+    )
 }
 
 @Composable
