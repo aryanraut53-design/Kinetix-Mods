@@ -1,6 +1,38 @@
 {
   "apps": [
     {
+      "id": "mobilescanner",
+      "name": "MobileScanner",
+      "packageName": "com.glority.everlens",
+      "version": "2.20.1",
+      "versionCode": 2020001,
+      "minSdk": 28,
+      "size": "86.2 MB",
+      "category": "Tools",
+      "iconUrl": "https://play-lh.googleusercontent.com/XNkSBxe0PyojXYPH00xAeP-2qOIwW0fNoJyW0qkq8GEl_7_4s-siXabA3xwEPiz1pNcGFjZG5HPqUcgBXV5i",
+      "bannerUrl": "https://play-lh.googleusercontent.com/Hw4gR509r7-zZu62h9g0tmJLZHJyp0idwqKK_Wi4Uau3ila0yym6D8gCp9W-pl7XuRIcxHFksu5zACQD8zgD",
+      "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/apks/mobilescanner.apk",
+      "sourceBadge": "Modded Build",
+      "modFeatures": [
+        "Premium Unlocked"
+      ],
+      "changelog": "Modded build v2.20.1.",
+      "updatedAt": "2026-12-29T12:07:20.378Z",
+      "description": "Mobile Scanner App supports users to quickly scan different documents and convert them into many necessary formats. At the same time, the scanning process will usually take place quickly because of the accompanying support features. The variety of adjustments is also completely understandable to ensure the current quality of the content.\n\nScanning paper documents is no longer a challenging problem for users when they can do it simply. At the same time, the products created often meet your needs.\n\nThere are many reasons that promote the scanning process at different times that each person cannot ignore. Of course, they can help you store files quickly with the highest level of control.",
+      "author": "Aryan Raut",
+      "screenshots": [
+        "https://play-lh.googleusercontent.com/dDz1MnqBaPA6qXS9Hw2sl3PdYljMGPoAQbKrQ8dV6lKsYk4g7VMTegj19eUDwjHm3XBPUQ7Cg8EuKCIrLoSB",
+        "https://play-lh.googleusercontent.com/HuNbqSHvz-gkSAETHl7tZ0rKf3HNAuOJVC9R_w49oI9rur3d5jh9518EYnhCmmjFCCxXve1UdbDln56IJWU5Dkw",
+        "https://play-lh.googleusercontent.com/SzpnlSqdj78rB6TKXeYh24Omca-0dlkxfgHrciy8RaSNV3k5lgoQg5884YtqbXzlWLQoTgTgbVH-ZOr1h5m8IDg",
+        "https://play-lh.googleusercontent.com/1gxMX8iyVAM8oG0kb9jveTmkWoZN-YyHjUHZz9oOu3mWVguaerRc2pDTa1Os29m_8uPLTCurP93Lp1aeV837iA",
+        "https://play-lh.googleusercontent.com/mASuhXAs8RkvTWNsYL_tMnRiuTc37b9waiHCmrVNKHEKYyftbt6z6dvgy-9FY_Y6zuez1IFLxkISktCLGbY2BQ",
+        "https://play-lh.googleusercontent.com/fVhHF_BMnGSaOlw47pq3lANF3zqJWh3_L2aBgZM7_55eSCrhLzdLz25JZBxn3G_jsgfsdlKlWVUevPTfkwjyW9I",
+        "https://play-lh.googleusercontent.com/4_khwn4xUfaIjUCLTpjnIdQ2xTk3dVTFnTRtxRflpEDAlg3OpR0F3M42ex5_wS7P48vewdo-IQ8XYQRzF19_xQ",
+        "https://play-lh.googleusercontent.com/8vzy4MfQ-ZqActlqctwf2cEIQJwNc11Bf3K4-MickNXUfGMN2HY8edXCUrAL-laOU2xJlZzNWG8lBebDG-tr"
+      ],
+      "platform": "Android"
+    },
+    {
       "id": "learn-french-v10-4-3-26121304-apk-mod-premium-un",
       "name": "Learn French v10 4 3 26121304 APK + MOD (Premium Unlocked)",
       "packageName": "com.french.zeemish",
