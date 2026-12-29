@@ -13,7 +13,7 @@ import gplay from 'google-play-scraper';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CATEGORIES = ['Games', 'Tools', 'Entertainment', 'Widgets'];
-const MAX_APK_MB = Number(process.env.MAX_APK_MB || 250);
+const MAX_APK_MB = Number(process.env.MAX_APK_MB || 10240);
 const DRY_RUN = /^(1|true|yes)$/i.test(process.env.DRY_RUN || '');
 const INGEST_URL = (process.env.INGEST_URL || '').trim();
 const SIDECAR_URL = (process.env.SIDECAR_URL || '').trim();

@@ -52,6 +52,7 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+          MAX_APK_MB: '10240'
           INGEST_URL: ${{ inputs.ingest_url }}
           SIDECAR_URL: ${{ inputs.sidecar_url }}
           AI_PROVIDER: ${{ vars.AI_PROVIDER || 'gemini' }}
