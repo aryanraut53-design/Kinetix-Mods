@@ -1,6 +1,31 @@
 {
   "apps": [
     {
+      "id": "spotpremium",
+      "name": "SpotPremium",
+      "packageName": "com.cravenet.spotpremium",
+      "version": "1.110",
+      "versionCode": 172,
+      "minSdk": 26,
+      "size": "68.4 MB",
+      "category": "Entertainment",
+      "iconUrl": "",
+      "bannerUrl": "",
+      "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/apks/spotpremium.apk",
+      "sourceBadge": "Modded Build",
+      "modFeatures": [
+        "Final",
+        "Unlocked",
+        "Amoled"
+      ],
+      "changelog": "Modded build v1.110.",
+      "updatedAt": "2026-12-29T12:10:43.545Z",
+      "description": "Spotify is almost the most famous online music platform in the world today. It provides almost all music released by all quality singers around the world. Of course, the quality of this platform’s music is absolutely good. Few competitors can match this application in this regard. That’s why the number of people using it is countless. Not to mention that user experience is also emphasized. They are making it to win the hearts of a huge fan base. Almost everyone passionate about music cannot do it without it on their smartphone.\n\nAs everyone knows, Spotify has a very large listenership thanks to its diverse music. It has millions of songs in every language worldwide, and the number of users has increased yearly. Furthermore, all genres appear in their rankings. The app also has a strong staff specializing in uploading the latest music.\n\nThe huge amount of music also serves an equally large number of listeners. Therefore, this app also needs to optimize many things to bring the best relaxing experience for listeners. First, it must optimize the music list based on the preferences of many different audiences. The experience personalization formula has been updated regularly, allowing users to freely recommend music that brings the same feeling of listening to music as what they like, that they listen to repeatedly within a certain period.\n\nOnce you hear a good song, everyone wants to share it for their friends to enjoy. Listening to music without a community of similar interests would be sad, especially for music groups and genres few people listen to. Currently, the app provides them with powerful sharing features to create small communities, enhancing the music-listening experience.",
+      "author": "Aryan Raut",
+      "screenshots": [],
+      "platform": "Android"
+    },
+    {
       "id": "smurfs-village-v3-05-0-791-mod-apk-money-tickets",
       "name": "Smurfs Village v3 05 0 (791) MOD APK (Money, Tickets)",
       "packageName": "com.capcom.smurfsandroid",
