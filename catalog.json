@@ -1,6 +1,38 @@
 {
   "apps": [
     {
+      "id": "dam-builder-v0-10-4-mod-apk-unlimited-money-diam",
+      "name": "Dam Builder v0 10 4 MOD APK (Unlimited Money, Diamonds)",
+      "packageName": "com.dam.builder",
+      "version": "1.0",
+      "versionCode": 0,
+      "minSdk": 24,
+      "size": "130.1 MB",
+      "category": "Tools",
+      "iconUrl": "https://play-lh.googleusercontent.com/f7qKPlqMMsBCduufDXj8GdYJl502sBqN_k1poDqBHPaSKjM71D6EWw_eUFunOp9UUahY7q7RcygJngwWFhddFa0",
+      "bannerUrl": "https://play-lh.googleusercontent.com/tDcd9yaWhJtcNBue7xPuupPFsEDjAtW2hl2DIJXZ7LyMDHvhSQU0hBeqDp8uVRJL1f6jsoMbDOIVSpR5Q5oNbA",
+      "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/apks/dam-builder-v0-10-4-mod-apk-unlimited-money-diam.apk",
+      "sourceBadge": "Modded Build",
+      "modFeatures": [
+        "Unlimited Money"
+      ],
+      "changelog": "Modded build v1.0.",
+      "updatedAt": "2026-12-29T12:01:38.701Z",
+      "description": "Gain control of the water and build your empire! Upgrade your buildings, manage your resources, and become a rich tycoon in this life-like dam management simulation!",
+      "author": "Aryan Raut",
+      "screenshots": [
+        "https://play-lh.googleusercontent.com/G3H066fP9kklTY9ZIhWxTW9BTx0GR74QZlaXmucegXsV5PXv61KIiQThMoJgmNhyBoTVTNrrDU0ciQsVHIzt8g",
+        "https://play-lh.googleusercontent.com/RT-PnUzAVfAHLoAsV3frvTcPay7kyQxTj1S7a1a7WsdpLGRWBP_jvOVdU3ZOIO1AeKtcX2BA7IOyEjz43R-Ymg",
+        "https://play-lh.googleusercontent.com/8tFx_QhYDP3oNBPHa3_Nv3bpaco1DHBMBX0VAl5zSJUbXPNE1vDM90uTh2ce6upFjAbq1LACXPuYWk6AEGmQhw",
+        "https://play-lh.googleusercontent.com/DzAFRXxyxxWRiDjQnxW5Obint3ap7FqPXl87wP8Kl7BX-Kt7h_fhL4Sxfv2s4N6v5rti-dw0aVgkn0aooyySKA",
+        "https://play-lh.googleusercontent.com/IcxPtdJt4VvZ49KZNWJi1M8WvI58C-wELcEcAIxQ-Jef52RCwTiNZkgqCDedq3HXV3pcBcZbGYKBzcosJNk_",
+        "https://play-lh.googleusercontent.com/8F55oFkIt_QiWxBKDHwEtu8CDNueRMCeLnCaZFiEYdL2W-UmDT7Ftzdp2ewswV7y4ug6kfV8Q8N0PW6HTxmvWQ",
+        "https://play-lh.googleusercontent.com/-LoM0cT6bO5lpkA9zSrkHCYNG6JCpdMyZa0ohwMUdBdFeogAoL2PhYFKpJaNGydvJP3_ud-uAGmBzNSrKe5Zp84",
+        "https://play-lh.googleusercontent.com/ruE2Mjwt2PRfoIk3U1CxSgWLdsilRKuIy2DCNv1PIzYQHSdJdBEvYiGE8rTxnnb_stocrTvgaK8uCXWBl74IeA"
+      ],
+      "platform": "Android"
+    },
+    {
       "id": "tiktok",
       "name": "TikTok",
       "packageName": "com.zhiliaoapp.musically",
