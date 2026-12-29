@@ -1,6 +1,38 @@
 {
   "apps": [
     {
+      "id": "daybook-v6-52-0-mod-apk-premium-unlocked",
+      "name": "Daybook v6 52 0 MOD APK (Premium Unlocked)",
+      "packageName": "com.bigheadtechies.diary",
+      "version": "1.0",
+      "versionCode": 0,
+      "minSdk": 24,
+      "size": "17.8 MB",
+      "category": "Tools",
+      "iconUrl": "https://play-lh.googleusercontent.com/C3El0hjIeovzf6Y0dz6be0fEcQ45T0P1MyOhdYjH9EhV70INiejTjrI4zx0Zz339BtHzt2MzZlWXPkd-2l29okg",
+      "bannerUrl": "https://play-lh.googleusercontent.com/mB6VHzBjJduyfyW7ANlg0t6yBkuYySQLb9XQXva_6P4YA1kKt9r5MWo9Rl00G0yRe4vmf6sNVjg6764Z8uWTslc",
+      "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/apks/daybook-v6-52-0-mod-apk-premium-unlocked.apk",
+      "sourceBadge": "Modded Build",
+      "modFeatures": [
+        "Premium Unlocked"
+      ],
+      "changelog": "Modded build v1.0.",
+      "updatedAt": "2026-12-29T12:01:50.750Z",
+      "description": "Each new day has a different beginning and end. However, people will have fleeting activities, plans, or ideas that they will only be able to remember some of. So it’s essential to have a tool to help with this, and Daybook is a great app.\n\nLook no further than Daybook if you’re looking for a great note-taking app with features tailored to a user’s specific needs. This application allows you to save your memories in the simplest way possible. The application will assist you in recalling your memories. Thanks to the app’s built-in protection, you can make changes to your diary entries entirely privately. The application will lock automatically when you exit and stop using it. To use the app again, you must enter the security code you generated when you first installed it. You can rest easy knowing that your data is encrypted with a security key and that no one else can access it.\n\nThe publisher has made many application changes to improve the user experience. You can navigate this app easily with just a few simple taps. Journaling is common, but if you need to jot something down quickly, you’ll need to find a pen and paper. Instead, you can use your electronic device to access your Daybook and start taking notes almost immediately. Calendars are handy if you need to record the exact time of something in your notes. It’s much easier to organize and review your notes if they’re organized chronologically.\n\nYou only need to sign up for the service once, and the app will remember your information and preferences. The registration process will complete automatically once you connect the app to your Gmail, Facebook, or email account. You will not have to re-enter your password once you have registered. With just one password, you can easily access all your notes. Any media you add to your notes in the app will be saved in the cloud, no matter where you access it. You can easily search the previous memo app’s archive with the next login.",
+      "author": "Aryan Raut",
+      "screenshots": [
+        "https://play-lh.googleusercontent.com/OJRNncmXwnVzBCqbLz97w3FXmC6joK7rvtTeGjchWVMEqzTrWRCWQxBInOx66O7F_i71-oVAFj-YJOhy7Cax",
+        "https://play-lh.googleusercontent.com/k3S9_4r4KzlWdhOAMuM5yHZHygKiqpS43K9vp_lWDVOtSOPt77GWT1VKLvsB8ES6v6kOQdUAwpueQLbDWM5oIMY",
+        "https://play-lh.googleusercontent.com/GUAGj7bJ0Hu4Z7GlS3J4sbeVnWxPDAF1jqdDiLZjWTAqCtAm2uahKOjP8v4Pk2uWfH_04uKkaCrTXTZ8Wcen2Q",
+        "https://play-lh.googleusercontent.com/excoBrcvfnXJ8Zk1PmTOrBxEbVVERVUrIvIpZ8fbOigfkJSGLDlutxViTlom_wBOljg4nkzz7_CU8hM1Ub35",
+        "https://play-lh.googleusercontent.com/5sWL6-ift4RrflB3BGC6R-wawYsvIp8ERKcc4zJLrRJcSGcc8JYiInsGz-6ze6u4HEoNAx-ZnASGhkJ1VdfwYQ",
+        "https://play-lh.googleusercontent.com/IDOv61mbyNPBB6SHIUzSgY-VN5ssKCtJl992ZnN_PJ2i9Y8U4N0-4GiavxQ-BDERz9kTJd-JphpJRJ9TCtQpCQ",
+        "https://play-lh.googleusercontent.com/bvJ6-CribUblmKW7ZTl5zdsGR_lcW30lzYa0O-n1VLbrCpqyCSddh36Oa4XaYrbPAErKSPhVhzQPbOcOjCk",
+        "https://play-lh.googleusercontent.com/eJ_8SYSpqoUYjdM6CNRcpmM6HN-vXDY6MaHp7jGz0U9gX0ijMUX911VzbfJ1b7x7GwSzOrdVfHX2K0ZpzsFSzQ"
+      ],
+      "platform": "Android"
+    },
+    {
       "id": "dam-builder-v0-10-4-mod-apk-unlimited-money-diam",
       "name": "Dam Builder v0 10 4 MOD APK (Unlimited Money, Diamonds)",
       "packageName": "com.dam.builder",
