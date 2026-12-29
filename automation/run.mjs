@@ -422,8 +422,10 @@ async function main() {
 
       // Default changelog/description if still empty (after AI attempt below).
 
+      const category = CATEGORIES.includes(sidecar.category) ? sidecar.category : detected.category;
+
       // Optional AI auto-fill for missing text fields (needs GEMINI_API_KEY or OPENROUTER_API_KEY secret).
-      const needDesc = !hadDesc;
+      const needDesc = !hadDesc && !playDescription;
       const needFeatures = !hadFeatures;
       const needChangelog = !hadChangelog;
       const hasKey = (AI_PROVIDER === 'openrouter' && OPENROUTER_API_KEY) ||
@@ -453,7 +455,6 @@ async function main() {
           log('  AI auto-fill skipped: ' + e.message);
         }
       }
-      const category = CATEGORIES.includes(sidecar.category) ? sidecar.category : detected.category;
       const now = new Date().toISOString();
 
       // Load the catalog once, after the first APK parsed fine.

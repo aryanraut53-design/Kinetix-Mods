@@ -3,6 +3,8 @@ name: R2 inbox auto-release
 on:
   schedule:
     - cron: '*/5 * * * *'
+  repository_dispatch:
+    types: [r2-upload]
   workflow_dispatch:
     inputs:
       dry_run:
