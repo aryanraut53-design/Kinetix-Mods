@@ -1,6 +1,59 @@
 {
   "apps": [
     {
+      "id": "installer-top-eleven",
+      "name": "Installer Top Eleven",
+      "packageName": "an1.TopEleven.installer",
+      "version": "27.18",
+      "versionCode": 10814,
+      "minSdk": 25,
+      "size": "242.0 MB",
+      "category": "Tools",
+      "iconUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/icons/installer-top-eleven.png",
+      "bannerUrl": "",
+      "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/apks/installer-top-eleven.apk",
+      "sourceBadge": "Modded Build",
+      "modFeatures": [],
+      "changelog": "Modded build v27.18.",
+      "updatedAt": "2026-12-29T12:05:39.480Z",
+      "description": "Top Eleven Be a Soccer Manager - sports game, whose creators have made the main emphasis on the gameplay, on your shoulders will fall literally all the responsibilities of the head of the club, from hiring employees and athletes, and ending with the development of training. The developers did not forget about the realism, real stadiums, teams and tournaments will allow soccer fans to feel like a full-fledged manager, and the rest get acquainted with the unique atmosphere of the game. To simplify the gameplay, Top Eleven Be a Soccer Manager is designed in the style of a card and text game with full-fledged visual fill-ins. Full Hide description",
+      "author": "Aryan Raut",
+      "screenshots": [],
+      "platform": "Android"
+    },
+    {
+      "id": "download-rope-frog-ninja-hero-car-vegas-mod-unli",
+      "name": "Download Rope Frog Ninja Hero Car Vegas (MOD, Unlimited Money) 3 3 6 free on android",
+      "packageName": "com.assassingames.ninjafrogrope",
+      "version": "1.0",
+      "versionCode": 0,
+      "minSdk": 24,
+      "size": "2.23 GB",
+      "category": "Tools",
+      "iconUrl": "https://play-lh.googleusercontent.com/MU9T95q-LgSJj9qCrC0YRClRK5P7ctFFjAsu4ylGCaS9-g-sPzKt2s2kREZfu5Zlsx0Fu1YMHlArUdQmuKfCzQ",
+      "bannerUrl": "https://play-lh.googleusercontent.com/OMyS0qLZdH25pGVlqD2UkjUrWz0M7JTcfTrfcfYnZY4qdJsUfA_7apT2sPOsvgBmOspp1SX1WZIFs6xxlhguUIc",
+      "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/apks/download-rope-frog-ninja-hero-car-vegas-mod-unli.apk",
+      "sourceBadge": "Modded Build",
+      "modFeatures": [
+        "Unlimited Money"
+      ],
+      "changelog": "Modded build v1.0.",
+      "updatedAt": "2026-12-29T12:05:34.945Z",
+      "description": "Rope Frog Ninja Hero Car Vegas (MOD, Unlimited Money) - this is a fast-paced action game with sandbox elements, in which the player takes control of an unconventional superhero capable of using a variety of abilities to navigate a vast modern metropolis and fight crime. The gameplay is built around free exploration of the city, where you can move through the streets, jump long distances, swing from buildings using a special grappling hook, move quickly across rooftops, and perform spectacular acrobatic stunts, creating a sense of complete freedom of movement. The metropolis is filled with various events and missions in which the hero must confront street gangs, criminal groups, and other dangerous enemies, gradually restoring order to the streets. A wide arsenal of weapons is available to complete missions, as well as a variety of vehicles, including cars, motorcycles, helicopters, and even combat vehicles, allowing you to reach the necessary areas faster and participate in large-scale battles. As you progress, you earn experience points that can be used to develop your character’s skills, enhance combat capabilities, and unlock new abilities. Rope Frog Ninja Hero MOD APK combines an open world, fast-paced gameplay, and spectacular battles, offering an exciting adventure where anyone can feel like a true hero while exploring a massive city and completing a variety of missions. Full Hide description",
+      "author": "Aryan Raut",
+      "screenshots": [
+        "https://play-lh.googleusercontent.com/tdqto7D0_Pr-KKd2RP5EtGoWPzOTporu2ghvNNH0-XWYqv7-bqJT0RDHqOYxcCQ6xQ5DOt9tGesTVpatHjLXXw",
+        "https://play-lh.googleusercontent.com/d6IDUk5vL3aQs6R3jqJnER_wIJ-r1Yu4seLdOifqXwUmaA5y6WHvPFUyq1btR7K9KCEHaoaSu2OoxMXxL5wIdw",
+        "https://play-lh.googleusercontent.com/cqBmG6eTJ0o6xX2jBWH-GtbADeC9g9hZv2s33Vsy5rtRftxQJyEzlzvRco2uasMFlidlLtniz83e6ltXfdAF5Gc",
+        "https://play-lh.googleusercontent.com/94LmUReA68r-o-fhs8doii5MpnljwycLficXVYrZbs2EDLOW89REm806R2ivFW5pER6CSQdKelu9Ho3j7XC3",
+        "https://play-lh.googleusercontent.com/BJ8lJXiBw3x0OItPkCO6HONCvow5flfQCyWHoLjGv5hCqqF29OpL7qSf59ZLAi7GRvUh4STyA6II0rErRLPE",
+        "https://play-lh.googleusercontent.com/MpupXSuPcbTauzuAehn1LXH98eZLJcXm3EXP7f1Y8NWaSYY8SPJL_qEHt2lvShRmr96j7NixTeaE9Uzf5y0p",
+        "https://play-lh.googleusercontent.com/-x6YMU9HeA2rHoFvGB1W-0tJc8EBTG_G4ETpv1fw-BR54JnT3SJ7h7bFJXy213La49HVJx2esbnTRHsc6z2mXwE",
+        "https://play-lh.googleusercontent.com/dAGmwIEq9g9MlIKWWX_D-uF9XdOno21kL6IE4kvqi2oMh86Hh96au-ornguLWEv1iFAImCUrdju29UzwtzuXQQ"
+      ],
+      "platform": "Android"
+    },
+    {
       "id": "r-a-c-e",
       "name": "R.A.C.E.",
       "packageName": "com.smokoko.race",
