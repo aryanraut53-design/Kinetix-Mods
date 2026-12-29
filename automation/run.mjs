@@ -380,13 +380,37 @@ async function main() {
       const hadIcon = !!String(sidecar.icon || sidecar.iconUrl || '').trim();
       const bytes = await getInboxBytes(apkKey);
       if (!bytes.length) { log('  skip: empty file.'); continue; }
+      const isZip = bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
+      if (!isZip) {
+        const head = bytes.subarray(0, 64).toString('utf8').replace(/\s+/g, ' ').trim();
+        log('  skip: NOT a real APK/ZIP (' + formatSize(bytes.length) + ', starts with: "' + head + '") — scraper uploaded an HTML/error page.');
+        continue;
+      }
       const bundle = await parseApkBundle(new Uint8Array(bytes));
       const meta = bundle.meta || {};
       const detected = detectCategory(meta, apkKey, bundle.gameEngine);
 
       const name = String(sidecar.name || meta.label || baseName(apkKey) || 'Android App').trim();
-      const packageName = String(sidecar.packageName || meta.packageName || '').trim();
-      if (!packageName) { log('  skip: no package name found in the APK or sidecar.'); continue; }
+      let packageName = String(sidecar.packageName || sidecar.package || sidecar.appId || meta.packageName || '').trim();
+      if (!packageName) {
+        const cleanQuery = name
+          .replace(/\b(download|free|on|android|mod|apk|v?\d+(?:\.\d+)+|unlimited|money|diamonds|premium|unlocked|menu|choices|coins|gems|tickets|attack|god|mode|one|hit|all)\b/gi, ' ')
+          .replace(/[()[\]{}+,-]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (cleanQuery.length >= 2) {
+          try {
+            const hits = await gplay.search({ term: cleanQuery, num: 1, lang: 'en', country: 'us' });
+            if (hits && hits[0] && hits[0].appId) {
+              packageName = String(hits[0].appId).trim();
+              log('  Play Search resolved package: ' + packageName + ' (from "' + cleanQuery + '")');
+            }
+          } catch (e) {
+            log('  Play Search failed: ' + e.message);
+          }
+        }
+      }
+      if (!packageName) { log('  skip: no package name found in APK (' + formatSize(bytes.length) + '), sidecar, or Play Search.'); continue; }
       const version = String(sidecar.version || sidecar.versionName || meta.versionName || (baseName(apkKey).match(/v?(\d+(?:\.\d+)+)/i) || [])[1] || '1.0').trim();
       const versionCode = Number.isFinite(Number(sidecar.versionCode)) && Number(sidecar.versionCode) > 0
         ? Number(sidecar.versionCode) : (Number(meta.versionCode) || 0);
