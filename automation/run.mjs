@@ -563,7 +563,39 @@ async function main() {
       const app = upsertApp(catalog.apps, incoming, existing);
       if (existingIdx >= 0) catalog.apps[existingIdx] = app; else catalog.apps.unshift(app);
 
-      pending.push({ app, apkKey, assetPuts, cleanup, isNew: !existing });
+      // Stream-publish EACH release immediately (low RAM, instant visibility, one bad APK never blocks the rest).
+      if (DRY_RUN) {
+        log('  [dry] would publish: ' + app.id + ' · ' + app.name + ' · ' + app.version);
+      } else {
+        for (const a of assetPuts) await putObject(a.key, a.bytes, a.cache);
+        const msg = 'chore(catalog): auto-release ' + app.name + ' ' + app.version;
+        try {
+          const out = await gh.writeCatalog(catalog.apps, catalogSha, msg);
+          catalogSha = (out && out.content && out.content.sha) || catalogSha;
+        } catch (e) {
+          if (e.status === 409 || e.status === 422) {
+            log('  catalog changed concurrently — re-reading & merging…');
+            const fresh = await gh.readCatalog();
+            const i = fresh.data.apps.findIndex(x => x.id === app.id ||
+              String(x.packageName || '').toLowerCase() === String(app.packageName || '').toLowerCase());
+            const merged = i >= 0 ? upsertApp(fresh.data.apps, app, fresh.data.apps[i]) : app;
+            if (i >= 0) fresh.data.apps[i] = merged; else fresh.data.apps.unshift(merged);
+            const out = await gh.writeCatalog(fresh.data.apps, fresh.sha, msg);
+            catalog = fresh.data;
+            catalogSha = (out && out.content && out.content.sha) || fresh.sha;
+          } else throw e;
+        }
+        const del = cleanup.filter(k => keys.includes(k));
+        if (del.length) {
+          await s3.send(new DeleteObjectsCommand({
+            Bucket: bucket,
+            Delete: { Objects: del.map(k => ({ Key: k })), Quiet: true },
+          }));
+        }
+        log('  LIVE in catalog.json: ' + app.name + ' ' + app.version);
+      }
+
+      pending.push({ app, apkKey, assetPuts: [], cleanup, isNew: !existing });
       cleanup.forEach(k => usedKeys.add(k));
     } catch (e) {
       log('  ERROR on ' + apkKey + ': ' + e.message + ' (left in inbox for the next run)');
@@ -572,48 +604,7 @@ async function main() {
 
   if (!pending.length) { log('\nNothing to publish.'); writeSummary(); return; }
 
-  // 2. Put assets to R2. Only delete inbox objects after the catalog commit succeeds.
-  log('\nUploading ' + pending.length + ' release(s) to R2' + (DRY_RUN ? ' [dry]' : '') + '…');
-  for (const p of pending) {
-    for (const a of p.assetPuts) await putObject(a.key, a.bytes, a.cache);
-  }
-
-  // 3. Commit catalog.json (retry once on a concurrent edit).
-  if (DRY_RUN) {
-    log('\n[dry] catalog.json would be written with ' + catalog.apps.length + ' release(s):');
-    for (const p of pending) log('  ' + (p.isNew ? '+' : '~') + ' ' + p.app.id + ' · ' + p.app.name + ' · ' + p.app.version);
-  } else {
-    const titles = pending.map(p => p.app.name).join(', ');
-    const message = 'chore(catalog): auto-release ' + pending.map(p => p.app.name + ' ' + p.app.version).join(', ').slice(0, 120);
-    try {
-      await gh.writeCatalog(catalog.apps, catalogSha, message);
-    } catch (e) {
-      if (e.status === 409 || e.status === 422) {
-        log('  catalog changed while running — re-reading and re-applying…');
-        const fresh = await gh.readCatalog();
-        for (const p of pending) {
-          const i = fresh.data.apps.findIndex(a => a.id === p.app.id ||
-            String(a.packageName || '').toLowerCase() === String(p.app.packageName || '').toLowerCase());
-          if (i >= 0) p.app = upsertApp(fresh.data.apps, p.app, fresh.data.apps[i]);
-          if (i >= 0) fresh.data.apps[i] = p.app; else fresh.data.apps.unshift(p.app);
-        }
-        await gh.writeCatalog(fresh.data.apps, fresh.sha, message);
-      } else throw e;
-    }
-    log('  catalog.json written: ' + pending.map(p => p.app.name + ' ' + p.app.version).join(', '));
-
-    // 4. Delete processed inbox objects.
-    const del = [...usedKeys].filter(k => keys.includes(k));
-    if (del.length) {
-      await s3.send(new DeleteObjectsCommand({
-        Bucket: bucket,
-        Delete: { Objects: del.map(k => ({ Key: k })), Quiet: true },
-      }));
-      log('  removed from ' + inboxPrefix + ': ' + del.length + ' file(s)');
-    }
-  }
-
-  log('\nDone. Published ' + pending.length + ' release(s).');
+  log('\nDone. Published ' + pending.length + ' release(s) live.');
   writeSummary();
 }
 
