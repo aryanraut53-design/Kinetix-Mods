@@ -1,6 +1,38 @@
 {
   "apps": [
     {
+      "id": "r-a-c-e",
+      "name": "R.A.C.E.",
+      "packageName": "com.smokoko.race",
+      "version": "1.4.41",
+      "versionCode": 3022,
+      "minSdk": 25,
+      "size": "173.8 MB",
+      "category": "Games",
+      "iconUrl": "https://play-lh.googleusercontent.com/fHtYDQc-eg1zPpjUIc-tB6SovwquCY8UKzTs2j2V1jmwDRa7JH5__Q0IhOqsY8xefTdD58M8FBEb1SAsH4FMaJI",
+      "bannerUrl": "https://play-lh.googleusercontent.com/ZHr8W4qCzBzxfA4GIOgxCln-7PV1DXbQgOxbMBzzCJOQJICM095rKC7nQRwX7w4VOPbrNIXSD3kqMvA3N0A88A",
+      "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/apks/r-a-c-e.apk",
+      "sourceBadge": "Modded Build",
+      "modFeatures": [
+        "Unlimited Money"
+      ],
+      "changelog": "Modded build v1.4.41.",
+      "updatedAt": "2026-12-29T12:04:43.649Z",
+      "description": "RACE: Rocket Arena Car Extreme (MOD, Unlimited Money) - a racing game whose events will take place in the arena. Drive a large armed truck and participate in a ring race. To be sure to pass the race first you need to use traps and obstacles that will slow down your rivals and give a head start. A large number of cars from different countries, as well as the ability to improve and customize cars, convenient controls and races in the locations of ancient eras will brighten up your leisure time. Full Hide description",
+      "author": "Aryan Raut",
+      "screenshots": [
+        "https://play-lh.googleusercontent.com/gbl2SbqQgantLqLcuBeKQpvBtkZIawJrjB12MgX8RoLN3AdHzZHvJDZ29mB1WxbFDToE7YYfj_jYzLeo8jQd",
+        "https://play-lh.googleusercontent.com/FSKe4OLhBtkyQzWiPJi_LgG_xH-opZ6NCc7-ELod5hY52ocwVJaRqe0BpYROaBzrWxvWU3PrVoldb3nI0Px-nQ",
+        "https://play-lh.googleusercontent.com/tEm7waG0cAcEt8CnNcJPuHFrsmnqLQvNLMG3N9I83iZvkH9AsltFcRm-GAUPDZRKsee_fmyLaQxEBXTX_BsB",
+        "https://play-lh.googleusercontent.com/r9uyUbp4bF5I_asMAQDqB7iDIM3NIGPkTHUnUv2xs-fLBLGkFeWvSsp3ukL2EehUU0Ua41YMRL6-wtpCwslW5w",
+        "https://play-lh.googleusercontent.com/rPUvQHMpYFfOgMPPCmk9gdOfNc8X0Zj0oSaAyDj6d2R_fSraXV2ug9E3Ypad465egXzb8_zQRDaAp_917NqkhCE",
+        "https://play-lh.googleusercontent.com/zpuWiov3hRyNAp8qp9dqylP0ak_6yIjAqtLU9ntAi0_ASQbXtphj7f5Oo1OsEeVGdMUbZNc-sBycm36N7sUz",
+        "https://play-lh.googleusercontent.com/fbyUHUV4KCBL_psfu5s0yNTK3Ko8jmcVTuq5DUx3I_xaL6dbrv13xfP7s_GLGJe25o66w15j1cA8XS16rLifsA",
+        "https://play-lh.googleusercontent.com/wlO-ibu8yY_bxOYvQE4lnSpz_5lugI19AHINngRNt6UmGbbbfqu6iqwJ6uJKUyYfXjO0FqLmaR8d-ImrIK96ew"
+      ],
+      "platform": "Android"
+    },
+    {
       "id": "installer-pubg-mobile-flash",
       "name": "Installer PUBG MOBILE FLASH",
       "packageName": "an1.PUBGMOBILEFLASH.installer",
