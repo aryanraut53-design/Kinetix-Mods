@@ -565,14 +565,17 @@ class OtaManager(private val ctx: Context) {
     }
 
     private fun httpGetText(url: String): String {
+        val sep = if (url.contains('?')) '&' else '?'
+        val liveUrl = if (url.contains("raw.githubusercontent.com")) "$url${sep}t=${System.currentTimeMillis()}" else url
         val req = Request.Builder()
-            .url(url)
+            .url(liveUrl)
             .header("Accept", "application/json")
+            .header("Cache-Control", "no-cache")
             .header("User-Agent", "KinetixMods-OTA/${BuildConfig.VERSION_NAME}")
             .build()
         return client.newCall(req).execute().use { resp ->
             if (!resp.isSuccessful) throw IllegalStateException("HTTP ${resp.code}")
-            resp.body?.string().orEmpty()
+            resp.body.string()
         }
     }
 

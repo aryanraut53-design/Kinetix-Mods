@@ -1,0 +1,12 @@
+name = "kinetix-r2-instant-trigger"
+main = "r2-instant-worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+GITHUB_REPO = "aryanraut53-design/Kinetix-Mods"
+
+# Optional: uncomment after creating your R2 Event Notification queue in Cloudflare
+# [[queues.consumers]]
+# queue = "kinetix-r2-inbox"
+# max_batch_size = 10
+# max_batch_timeout = 5
