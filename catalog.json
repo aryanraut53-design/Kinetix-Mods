@@ -1,6 +1,40 @@
 {
   "apps": [
     {
+      "id": "gunztower-v1-29-mod-apk-menu-attack-god-mode",
+      "name": "GunzTower v1 29 MOD APK (Menu, Attack, God Mode)",
+      "packageName": "com.fourdollars.dng",
+      "version": "1.0",
+      "versionCode": 0,
+      "minSdk": 26,
+      "size": "480.6 MB",
+      "category": "Tools",
+      "iconUrl": "https://play-lh.googleusercontent.com/L-OyZbt49tjsl0mHD7E-xLZr_TL7KK8GTUWzhzOks4PMDqDv3iZYOiopm_8sVcn3Q4-xWOTOkI2KQd8ee5_pQA",
+      "bannerUrl": "https://play-lh.googleusercontent.com/6ljYebw0BwU-99Lt_fKCjH0ItHKG54pbK4DK_F8hUNl3Fb48200vmWsf33YULKH5DbZ9aLCcLeqqyF2iJelimQ",
+      "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/apks/gunztower-v1-29-mod-apk-menu-attack-god-mode.apk",
+      "sourceBadge": "Modded Build",
+      "modFeatures": [
+        "Menu",
+        "Attack",
+        "God Mode"
+      ],
+      "changelog": "Modded build v1.0.",
+      "updatedAt": "2026-12-29T12:06:27.039Z",
+      "description": "GunzTower will bring you extremely epic and unique battles. Coming to this game, you will become brave soldiers with the most powerful fighting skills. The game brings you an extremely diverse and rich arsenal. Advanced guns with the most powerful damage to fight. What kind of battles will the game bring you? Come and fight now.\n\nComing to this game, you will own extremely powerful and diverse combat vehicles. Each vehicle will have different utilities and equipment. Bring you extremely attractive and interesting experiences.\n\nThe game brings you countless attractive and unique adventures. You will come to extremely diverse locations with attractive challenges and opponents. Bringing you moments of entertainment full of attraction and appeal.",
+      "author": "Aryan Raut",
+      "screenshots": [
+        "https://play-lh.googleusercontent.com/Z0kW-hdYq9K6ETmDAfiZkPuEWTeNNsUVNIFkzvUC_TFG2OFqGbY_25MsiuwcfKL6ppfgEqHiXwQ6ou19XACWbeo",
+        "https://play-lh.googleusercontent.com/vUmXwMY1XzIBhCb2pkOQKCzk13oAN7onvMlTwT-yesQ-REoTcBWRxiGIDYg2LgGApn0uMCfQ-t7QovQh55IdFg",
+        "https://play-lh.googleusercontent.com/grwQr_YED5pgxl84EPo6i5cZhdwYCN-nBS_jbL75c1b_WlVtQI2Z0__vnTa6u8DoeYjGOV2FeIG-OVXkeq2M",
+        "https://play-lh.googleusercontent.com/sWSWt6Z5Apjxbo-DBXaWJ6pRYzPOtkxNKt_HHCROvgSR4_zuWZSk7owke9ZWFbuTNZKjWZQkBVQ-gK2V58O4Xw",
+        "https://play-lh.googleusercontent.com/yhlUqUuU4PItBfUHlpRV33l27QH9P3q_x4ZBbN81qGARoz40RDIlEIIaLTYTF9KtzLPBDqe8JFv1fKG4Tup0cA",
+        "https://play-lh.googleusercontent.com/Ka6HYsq93VEeGI1vSH0i3YsCTF1OjmQAdP56L0IrCgQbaPiGbDSpVLF6NlLobH1szEcno9yPoS_et8lmUDzb9Q",
+        "https://play-lh.googleusercontent.com/6ceiqxOoI-FhjmEJzxNi89ZyPey_-pgRmldK3gqAbfwsDqHCKJ_uYL52oqMb_FX9d8NmC5SxUfrlGtj06XTFJXg",
+        "https://play-lh.googleusercontent.com/Z0kW-hdYq9K6ETmDAfiZkPuEWTeNNsUVNIFkzvUC_TFG2OFqGbY_25MsiuwcfKL6ppfgEqHiXwQ6ou19XACWbeo"
+      ],
+      "platform": "Android"
+    },
+    {
       "id": "grow-turret-v8-8-3-mod-apk-unlimited-money-one-h",
       "name": "Grow Turret v8 8 3 MOD APK (Unlimited Money, One Hit)",
       "packageName": "com.pixelstar.GrowTurret",
