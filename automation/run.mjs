@@ -70,6 +70,19 @@ function baseName(key) {
   const last = String(key).split('/').pop() || '';
   return last.replace(/\.apk$/i, '').replace(/[._-]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
+// Best-effort map from a Play Store "Android version" string (e.g. "7.0") to an API level.
+function androidVersionToMinSdk(v) {
+  const s = String(v || '').trim().toLowerCase();
+  const m = s.match(/(\d+(?:\.\d+)?)/);
+  if (!m) return 0;
+  const n = parseFloat(m[1]);
+  if (!Number.isFinite(n)) return 0;
+  const map = [[5,21],[6,23],[7,24],[8,26],[9,28],[10,29],[11,30],[12,31],[12.1,32],[13,33],[14,34],[15,35],[16,36]];
+  // find the closest not-greater entry
+  let best = 0;
+  for (const [ver, api] of map) { if (n >= ver && api > best) best = api; }
+  return best;
+}
 function sidecarKeyFor(apkKey) { return apkKey.replace(/\.apk$/i, '.json'); }
 function isHttp(s) { return /^https?:\/\//i.test(String(s || '').trim()); }
 
@@ -353,14 +366,18 @@ async function main() {
         continue;
       }
       const sidecar = await readSidecar(apkKey);
+      // Normalize field names used by monkey-dl sidecars (iconUrl/bannerUrl/versionName/etc.).
+      if (!sidecar.icon && sidecar.iconUrl) sidecar.icon = sidecar.iconUrl;
+      if (!sidecar.banner && sidecar.bannerUrl) sidecar.banner = sidecar.bannerUrl;
+      if (!sidecar.version && sidecar.versionName) sidecar.version = sidecar.versionName;
       const hadDesc = !!String(sidecar.description || '').trim();
       const hadFeatures = (Array.isArray(sidecar.modFeatures) && sidecar.modFeatures.length) ||
         (typeof sidecar.modFeatures === 'string' && sidecar.modFeatures.trim());
-      const hadChangelog = !!String(sidecar.changelog || sidecar.releaseNotes || '').trim();
+      const hadChangelog = !!String(sidecar.changelog || sidecar.releaseNotes || sidecar.notes || '').trim();
       const hadShots = Array.isArray(sidecar.screenshots) ? sidecar.screenshots.length :
         (typeof sidecar.screenshots === 'string' && sidecar.screenshots.trim());
-      const hadBanner = !!String(sidecar.banner || '').trim();
-      const hadIcon = !!String(sidecar.icon || '').trim();
+      const hadBanner = !!String(sidecar.banner || sidecar.bannerUrl || '').trim();
+      const hadIcon = !!String(sidecar.icon || sidecar.iconUrl || '').trim();
       const bytes = await getInboxBytes(apkKey);
       if (!bytes.length) { log('  skip: empty file.'); continue; }
       const bundle = await parseApkBundle(new Uint8Array(bytes));
@@ -370,10 +387,10 @@ async function main() {
       const name = String(sidecar.name || meta.label || baseName(apkKey) || 'Android App').trim();
       const packageName = String(sidecar.packageName || meta.packageName || '').trim();
       if (!packageName) { log('  skip: no package name found in the APK or sidecar.'); continue; }
-      const version = String(sidecar.version || meta.versionName || (baseName(apkKey).match(/v?(\d+(?:\.\d+)+)/i) || [])[1] || '1.0').trim();
+      const version = String(sidecar.version || sidecar.versionName || meta.versionName || (baseName(apkKey).match(/v?(\d+(?:\.\d+)+)/i) || [])[1] || '1.0').trim();
       const versionCode = Number.isFinite(Number(sidecar.versionCode)) && Number(sidecar.versionCode) > 0
         ? Number(sidecar.versionCode) : (Number(meta.versionCode) || 0);
-      const minSdk = Number(sidecar.minSdk ?? sidecar.minAndroid ?? sidecar.supportedAndroid ?? meta.minSdk ?? 0) || 0;
+      let minSdk = Number(sidecar.minSdk ?? sidecar.minAndroid ?? sidecar.supportedAndroid ?? meta.minSdk ?? 0) || 0;
 
       // Auto-fetch public store listing (icon, screenshots, banner, description, Android version) from Google Play.
       const play = packageName ? await fetchPlayMeta(packageName) : null;
@@ -384,6 +401,7 @@ async function main() {
         if (!hadBanner && play.banner) sidecar.banner = play.banner;
         if (!hadShots && play.screenshots.length) sidecar.screenshots = play.screenshots.slice(0, 8);
         if (!hadDesc && play.description) playDescription = play.description;
+        if (!minSdk && play.androidVersion) minSdk = androidVersionToMinSdk(play.androidVersion);
       }
 
       // Derive mod features from the file name when none are provided (best-effort).
@@ -532,12 +550,12 @@ async function main() {
         iconUrl,
         bannerUrl,
         apkUrl: publicUrl(cfg.publicBaseUrl, apkObjectKey),
-        sourceBadge: String(sidecar.sourceBadge || (existing && existing.sourceBadge) || cfg.defaults.sourceBadge || 'Modded Build').trim(),
+        sourceBadge: String(sidecar.source || sidecar.sourceBadge || (existing && existing.sourceBadge) || cfg.defaults.sourceBadge || 'Modded Build').trim(),
         modFeatures,
-        changelog: String(sidecar.changelog || sidecar.releaseNotes || (existing && existing.changelog) || '').trim(),
+        changelog: String(sidecar.changelog || sidecar.releaseNotes || sidecar.notes || (existing && existing.changelog) || '').trim(),
         updatedAt: now,
         description: String(sidecar.description || (existing && existing.description) || '').trim(),
-        author: String(sidecar.author || (existing && existing.author) || cfg.defaults.author || 'Aryan Raut').trim(),
+        author: String(sidecar.credit || sidecar.author || (existing && existing.author) || cfg.defaults.author || 'Aryan Raut').trim(),
         screenshots,
         platform: 'Android',
       };
