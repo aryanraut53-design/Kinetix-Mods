@@ -1,6 +1,36 @@
 {
   "apps": [
     {
+      "id": "picku-v4-0-4-mod-apk-premium-unlocked",
+      "name": "PickU v4 0 4 MOD APK (Premium Unlocked)",
+      "packageName": "com.swifthawk.picku.free",
+      "version": "1.0",
+      "versionCode": 0,
+      "minSdk": 24,
+      "size": "61.0 MB",
+      "category": "Tools",
+      "iconUrl": "https://play-lh.googleusercontent.com/qSK2bvvM8ZfFHoazgSRYKM0QR3WdYE4LxQIGvByCz-Eyg-xnJl_troFOGWmMNg4Oak_b9Dc8oZZYpnBy6Bhy",
+      "bannerUrl": "https://play-lh.googleusercontent.com/l02qmT_jkFgzjbmemYUeCo7CyNX-diWI1ca-T4z8n5K4Fa74IoS-0GNGeUlp9N2q4-wDrBAjhh-8PEql7vID_A",
+      "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/apks/picku-v4-0-4-mod-apk-premium-unlocked.apk",
+      "sourceBadge": "Modded Build",
+      "modFeatures": [
+        "Premium Unlocked"
+      ],
+      "changelog": "Modded build v1.0.",
+      "updatedAt": "2026-12-29T12:07:36.496Z",
+      "description": "PickU is an extremely versatile application so you can freely adjust your photos while adding the utilities you love. Start choosing one of your favorite photos so you can experience the perfect features and immerse yourself in your own space.\n\nPickU is an excellent tool for satisfying your passion for virtual life and creating unique and beautiful photos. The application will provide you with a variety of features for you to create your style and immerse yourself in the vibrancy that this photo editor brings. Users will start from the first features, using simple operations to be able to control everything according to their wishes.\n\nBesides, you can freely choose a photo that you love the most to edit through the tools that PickU brings. Or you can even freely use millions of free templates available in the system to edit. The application will contain a variety of different topics for you to choose from. In addition, the factors in forming a good photo are that you must know how to take advantage of the tools and use their functions properly. Hundreds of logos, stickers and more are waiting for you, so make your style.\n\nYou can use the application to be able to crop photos and adjust the background to make everything more perfect. Besides, if your photo contains objects that you do not want, the application will help you edit as well as remove foreign objects so that your photo is more focused on the main subject. Another exciting thing that you cannot ignore is that you can change your background layer by separating the background layer and adding a new layer.",
+      "author": "Aryan Raut",
+      "screenshots": [
+        "https://play-lh.googleusercontent.com/Y8VHAZK-HF-m-N3TZkHayXbeoEC0RB5Ufa6oy6okMbppeWpGNRRi6basNEfhlUFg6vPmto8Nr-EF0S-mwSWE",
+        "https://play-lh.googleusercontent.com/J0VPNKovoM4SVQLdGeq50D7qDCwGR780lfgyLK9H3zRrnt6Q3kZOQ6Tdy6RpdOJidE_nxsgRlTH1cKlA6AnRZw",
+        "https://play-lh.googleusercontent.com/0-sb1wpY3_zoQvi_NSZ7ljIll0QH8hOLABIdTK7PqmRnVmUvB90zPkp339AE5olOg4QAtZRifP-Qav-3kyeynw",
+        "https://play-lh.googleusercontent.com/6XUOSANNVasxvXj-eQGPP4iLMotCtjrCsbcP1NXG3x5phybsGfz9u37J2tsGuX5hq9fNgiDaeJNGAOd19Uywgfc",
+        "https://play-lh.googleusercontent.com/Cl_53NhhtJ-xP7xF9L4uI3BcBp97EfVUbzVjtzifV52ZI8NK5IXaW-3Kr1WA-FEMf_AoEy6qHnM8ePQHRpMYLw",
+        "https://play-lh.googleusercontent.com/fWQYMpA5QS5r4jmy4PGaMENeQw6ylVraTOoRH4rIhweBezSBNLIeg2OJRUimkVTuGZG7WrC2tMHgoYaY-J4xvDo"
+      ],
+      "platform": "Android"
+    },
+    {
       "id": "ndtv-news-v26-12-24-mod-apk-premium-unlocked",
       "name": "NDTV News v26 12 24 MOD APK (Premium Unlocked)",
       "packageName": "com.july.ndtv",
