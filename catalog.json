@@ -1,6 +1,38 @@
 {
   "apps": [
     {
+      "id": "grow-turret-v8-8-3-mod-apk-unlimited-money-one-h",
+      "name": "Grow Turret v8 8 3 MOD APK (Unlimited Money, One Hit)",
+      "packageName": "com.pixelstar.GrowTurret",
+      "version": "1.0",
+      "versionCode": 0,
+      "minSdk": 21,
+      "size": "48.7 MB",
+      "category": "Tools",
+      "iconUrl": "https://play-lh.googleusercontent.com/rHA7kjfz4EHGGinYpI3VhsVZdSa2pwQ8F0In0RIFc-9g263zu241YXm_wwpPPgIAG6Vo36XnHVmryWeXkV89O_Y",
+      "bannerUrl": "https://play-lh.googleusercontent.com/kvEGh8QmJcp9wJjydYTj1TxlDF4GbwUPcBYAJkv9Z0023tN4h9Nd4gRWfmoTAX2oOU2RgCDGwtmKGS8CBJHKyg",
+      "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/apks/grow-turret-v8-8-3-mod-apk-unlimited-money-one-h.apk",
+      "sourceBadge": "Modded Build",
+      "modFeatures": [
+        "Unlimited Money"
+      ],
+      "changelog": "Modded build v1.0.",
+      "updatedAt": "2026-12-29T12:06:10.826Z",
+      "description": "Grow Turret is one of the most famous tower defense games. Many players have become addicted to its engaging strategic gameplay. Various powerful monsters and enemies are waiting for you in the game’s space, and you will have to overcome them one by one when you get there. The war never stops and never ends. Players can expect spectacular victories due to their bold and superior military prowess. Each Grow Turret game has its surprises. Players will face obstacles on the deadly battlefield and in the fortified fortress. Prove to your opponent that your will won’t sway you. Stop any potential intruders while working to strengthen your defenses over time.\n\nPlayers entering the world of Grow Turret will have access to an advanced turret fully equipped with weapons. Players should clearly understand what they are up against and what they need to do to succeed. The typical defensive strategy will again create exciting matches. The player assumes the position of the defender of the fortress and must design a strategy to repel the attackers. Always be ready to repel the fierce attacks of the enemy. One of the main reasons many players fail is because they let their focus and attention wander.\n\nGrow Turret shortens the time and energy required to control your battle rig. The fortress will randomly fire cannons at enemies. However, at the start of the game, the player only has access to one cannon. They will be limited in their ability to volunteer. However, it can still help you get through the early stages more easily. The ability to direct is essential for success and achievement. Find weaknesses in the enemy’s defenses. If the opponent were attacked in such areas, they would suffer heavy casualties immediately. You will earn more money from completing the game and save ammo easier.\n\nThe only goal in Grow Turret is for the player to win by defeating the enemy. The game’s enemies often appear in gangs. That’s the main reason why games can be challenging. Continuous attacks from a large number of enemies will be much harder to endure than a ferocious attack. At least once in ten levels, you will confront a boss. The physicality and body of these opponents will be remarkable. However, the boss’s power was manageable. If the player fails to defeat the monster, it will eventually disappear. As a result, getting rid of them takes little effort. Focus on repelling the opponents closest to you. It would be best if you started by removing them.",
+      "author": "Aryan Raut",
+      "screenshots": [
+        "https://play-lh.googleusercontent.com/WyfF2B2O-n6eXqXsQaHNUi7Bp5risC4pQxklaVRJfoFgyIjZqdwUA2wVjYYKHkw4e1aQJHt12XnrisArg3gLdw",
+        "https://play-lh.googleusercontent.com/rcX3ACQNfLw2k4RPgdCEd_LFcgT5bTDrx-i1jSOWezpWt1Uhr760Wu1wTOM8Mi_487Ln4NCJGyDcig9kIF2nkw",
+        "https://play-lh.googleusercontent.com/A5VcLRb6kR4Omaot2mnJqILjizLasisWU05k55ugqVqY7gjLUIjeE83WwEVRCCwoNxSnsWj0uFycINKeJez3DA",
+        "https://play-lh.googleusercontent.com/T94_Zjt0-wG3mv2wf_gkNMXuAo29gQ3vCapD5NLgqpwa1sAS-tybREQNdjE0wTeNlA84togR3I-Fmo4NXqRg",
+        "https://play-lh.googleusercontent.com/jn8N5QyvT4Ax89bCbrpAbKl43lWZWZFbLaC-IXA5yKR3w9ldwKBnFJoyrOP4pt7HJUF-Fvd0mORYFQz18Mt3ew",
+        "https://play-lh.googleusercontent.com/jxnq5ow3ZsNkldMcVy9easziYigNrcZ1qz27T8JNnvpMQRpO_n4NMvBWwyx1bUHMec5nfHQ0qDZLebX2uV6D",
+        "https://play-lh.googleusercontent.com/WyfF2B2O-n6eXqXsQaHNUi7Bp5risC4pQxklaVRJfoFgyIjZqdwUA2wVjYYKHkw4e1aQJHt12XnrisArg3gLdw",
+        "https://play-lh.googleusercontent.com/rcX3ACQNfLw2k4RPgdCEd_LFcgT5bTDrx-i1jSOWezpWt1Uhr760Wu1wTOM8Mi_487Ln4NCJGyDcig9kIF2nkw"
+      ],
+      "platform": "Android"
+    },
+    {
       "id": "golden-hour-sunset-photography-v8-3-8-mod-apk-pr",
       "name": "Golden Hour Sunset Photography v8 3 8 MOD APK (Premium Unlocked)",
       "packageName": "pl.guteklabs.phototime",
