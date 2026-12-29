@@ -1,6 +1,38 @@
 {
   "apps": [
     {
+      "id": "smurfs-village-v3-05-0-791-mod-apk-money-tickets",
+      "name": "Smurfs Village v3 05 0 (791) MOD APK (Money, Tickets)",
+      "packageName": "com.capcom.smurfsandroid",
+      "version": "1.0",
+      "versionCode": 0,
+      "minSdk": 24,
+      "size": "1.71 GB",
+      "category": "Tools",
+      "iconUrl": "https://play-lh.googleusercontent.com/dS2xOBiqcXbAwrDSvaL0TYltOQ08MGaF3HkOU49zcGu_uC5JUs9bh64pqKKO5P8rqfLtsJ9cgcxRvoy778kgrg",
+      "bannerUrl": "https://play-lh.googleusercontent.com/9iF4nwwdN6la6hw-Noh2VtHh6FPYlPekJEvXoxhRCzBdzCoMrlsctLwcjekbAxKrJ9hx7EzCyQGe-MaCEM_tGg",
+      "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/apks/smurfs-village-v3-05-0-791-mod-apk-money-tickets.apk",
+      "sourceBadge": "Modded Build",
+      "modFeatures": [
+        "Modded"
+      ],
+      "changelog": "Modded build v1.0.",
+      "updatedAt": "2026-12-29T12:08:40.910Z",
+      "description": "Smurfs’ Village Mod Apk is an adventure game where you go on exciting quests with the Smurfs. Fight the mean witch Gargamel and the evil cat Azrazel so you can build the village of your dreams. The game is based on the same-named movie and has scenes in the forest that are both mysterious and familiar.\n\nYour skilled hands will make beautiful mushroom homes. Fans of the popular cartoon can now join The Smurfs Family Adventure, which has over 5,000 hand-made items. The players always have to water and fix the garden, which has many flower chairs, lights, hammocks, and orphans. Please check your game account every day during the day’s golden hours to get many attractive and valuable rewards. Also, thatched huts offer a safe place to stay during the hunt. With dozens of very profitable jobs from the shop, you can ensure that everyone in the village has a full and stable life.\n\nUse the Smurfs on your team to build the village with the most people. Smurfs’ Village has a lot of empty lands where you can build your own. The whole Smurfs family has a mission, and it’s up to you to share and divide the work based on the strengths of each member. Papa Smurf, Smurfette, Lazy Smurf, Baby Smurf, and Handy Smurf can all share and switch jobs. People who have made big contributions and money will be recognized in the village ranking for outstanding achievements. You can run the village in some ways. You can hire more Smurfs to help with harvesting and planting and make several high-quality goods.\n\nThe next challenge players have to do regularly is picking raspberries from the gardens. We have a large number of beautiful gardens. It would be great if you could build and decorate your house here. Change your coins at the shop to make trees grow faster. Do not be afraid to spend more coins in the Smurfs’ Village item shop. This is an excellent chance for us to learn new skills. You can also get money from magical chests and rewards along the way. Use everything Smurf has to offer to quickly build the dream village.",
+      "author": "Aryan Raut",
+      "screenshots": [
+        "https://play-lh.googleusercontent.com/iqqlB9yyUd-lo8iDVeN05z2FrV18yNZGRLSRUxT3RmWljbLX1k6yTP6j6aDG6FZzYKtkCMf2WXsxzbnCYJ7LT_k",
+        "https://play-lh.googleusercontent.com/EkyXmqfQssn9UpuSYydNmPiXxEF-BoQ9_H0VQTrENWgNZQOBrEeCL6wJH_zvkjd4lTvpdd0qDU0bQN8g7xQb6Q",
+        "https://play-lh.googleusercontent.com/C7sfkyeCsd2g-dw2MI_b_z3MO2QgiaAiPHt8w7Ox2_072hwZr4wVfp5gmf6hQQmY5ATRP7JqX9jT3Pr_MvBQSg",
+        "https://play-lh.googleusercontent.com/nNwCJNNMHUFsCjJa_Ih0hzT-cPoofaEgYQyKafXwFmr0IPPrEvFntg0Zj0nhyZ4DqIalxFXugGGEN9q-lzi13NQ",
+        "https://play-lh.googleusercontent.com/B0M6kjafmLGS0T_CxSA54iFWruWcO5oX7599_3VTr-ZJI8_ZclvL_p4dCqI9nGUo9Ha49SY5xA3XdUWOlH70dw",
+        "https://play-lh.googleusercontent.com/eG7nSXVg0gfXVX8UxRB6qBkGYRJCmHixN0j9apziBYzkVpJifGVXqYsbUq_S8UyNjfdlUQz3Hupqb5-zFA7k",
+        "https://play-lh.googleusercontent.com/iqqlB9yyUd-lo8iDVeN05z2FrV18yNZGRLSRUxT3RmWljbLX1k6yTP6j6aDG6FZzYKtkCMf2WXsxzbnCYJ7LT_k",
+        "https://play-lh.googleusercontent.com/EkyXmqfQssn9UpuSYydNmPiXxEF-BoQ9_H0VQTrENWgNZQOBrEeCL6wJH_zvkjd4lTvpdd0qDU0bQN8g7xQb6Q"
+      ],
+      "platform": "Android"
+    },
+    {
       "id": "picsart",
       "name": "Picsart",
       "packageName": "com.picsart.studio",
