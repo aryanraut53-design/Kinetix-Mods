@@ -1,6 +1,35 @@
 {
   "apps": [
     {
+      "id": "golden-hour-sunset-photography-v8-3-8-mod-apk-pr",
+      "name": "Golden Hour Sunset Photography v8 3 8 MOD APK (Premium Unlocked)",
+      "packageName": "pl.guteklabs.phototime",
+      "version": "1.0",
+      "versionCode": 0,
+      "minSdk": 28,
+      "size": "68.7 MB",
+      "category": "Entertainment",
+      "iconUrl": "https://play-lh.googleusercontent.com/Ohn5_7aOK64RCENA6UOBLyFyAsxt5kKaxnUeCpbZxjBtKrhHNsYFlqAFZypW1fypNnSr0W6wtCA5D7_ONxGWuw",
+      "bannerUrl": "https://play-lh.googleusercontent.com/pcsb/AEecphYQ7TFnlVOxIwCT0sijBVAeX1uiIEJl-_R_ftdikWUycG1mCSTk2cAGdsvrZvdzLj6CmQP10FpF4I6KUq5CnkVvs6gYOkE",
+      "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/apks/golden-hour-sunset-photography-v8-3-8-mod-apk-pr.apk",
+      "sourceBadge": "Modded Build",
+      "modFeatures": [
+        "Premium Unlocked"
+      ],
+      "changelog": "Modded build v1.0.",
+      "updatedAt": "2026-12-29T12:05:59.201Z",
+      "description": "Artistic photography is really a very difficult subject. Indeed, because the camera does not support light control technology, beautiful photos are difficult to achieve. If you do not adjust the light correctly, it will only produce blurry or blurred photos. Choosing a golden hour to take photos is extremely important. At these times, you just need to take a photo to have a beautiful photo. Only those who use optical cameras can understand the importance of this app.\n\nThe application will give you an automatic clock, with this clock they will automatically track the exact time frames so that you can have sharp photos with the most beautiful scenery of the day without having to do too many complicated operations.\n\nWhen you open the application and use the camera, the application will quickly give the most accurate direction and perspective of the sunset so you can capture the most beautiful sunset angles and give you the most professional photos.",
+      "author": "Aryan Raut",
+      "screenshots": [
+        "https://play-lh.googleusercontent.com/pcsb/AEecphbbDFU-5Mvg43LK4-hI3HYOMEAMCFArp0TjXEShjbraTf8Axv_kZk4BmE87Ju-wHVMTN1A2PZLNlvYtuKOM625Hc0s_AQ",
+        "https://play-lh.googleusercontent.com/pcsb/AEecphbogkSNtKXi3r1NymwibGOHMU88Gs0sKHeLP_H396D_nXU7LKa0rUpNqlOPqqRBiTu787Tgyulf2k1vqWGpzLYjGwAvpqM",
+        "https://play-lh.googleusercontent.com/pcsb/AEecphZ2VpWLj5hfZKgGDfUyT6xLnAytyQgb1aBnP6scchuggyz7Yw-lSyFv0rbrGyW8eg1iofX3NFTnYbHrmcbTxGLNhXvVBuoZ",
+        "https://play-lh.googleusercontent.com/pcsb/AEecphayAKCo4nMeRBAapyWLDrSLZZAd_addOQdNy3XvIZQzGn_IXEDiojVMH-kk3R6y1dO1n4OBmGqfu7UW_McRc8mQT24HAw",
+        "https://play-lh.googleusercontent.com/pcsb/AEecphbWjKT64FI05LeCf8qi9cOKC4zuWC8tiuxhi0i7Z2yJyh-NkDYujMwldFFqUJCrgROE8UO-sI96jYPIVORn0KvpvOm-4f4"
+      ],
+      "platform": "Android"
+    },
+    {
       "id": "installer-top-eleven",
       "name": "Installer Top Eleven",
       "packageName": "an1.TopEleven.installer",
