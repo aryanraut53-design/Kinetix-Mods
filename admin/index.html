@@ -549,7 +549,7 @@ function clearSettings() {
 /* ---------- GitHub Contents API ---------- */
 function b64encodeBytes(bytes) {
   let bin = '';
-  const chunk = 0x8000;
+  const chunk = 0x10000;
   for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
   return btoa(bin);
 }
