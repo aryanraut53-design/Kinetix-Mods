@@ -1,6 +1,38 @@
 {
   "apps": [
     {
+      "id": "ndtv-news-v26-12-24-mod-apk-premium-unlocked",
+      "name": "NDTV News v26 12 24 MOD APK (Premium Unlocked)",
+      "packageName": "com.july.ndtv",
+      "version": "1.0",
+      "versionCode": 0,
+      "minSdk": 0,
+      "size": "76.6 MB",
+      "category": "Entertainment",
+      "iconUrl": "https://play-lh.googleusercontent.com/nvjJd0GpEMoJT2AayWxrSfHnGM4S_oQ5ro4qnT7b2O_millidvm1iumWsZn9edQmkPPqUGVgp_fV7hYO6Qc68rI",
+      "bannerUrl": "https://play-lh.googleusercontent.com/1YOQq96Nn8nCIzz25wLCy-gOu7e43xdmekXrWc8k5S365x20p19F5SYK6CJfLejSDIu7DJaoNmug49WofW2qItk",
+      "apkUrl": "https://pub-0557e9724ae24c80adffedd96b842789.r2.dev/apks/ndtv-news-v26-12-24-mod-apk-premium-unlocked.apk",
+      "sourceBadge": "Modded Build",
+      "modFeatures": [
+        "Premium Unlocked"
+      ],
+      "changelog": "Modded build v1.0.",
+      "updatedAt": "2026-12-29T12:07:27.869Z",
+      "description": "NDTV : Daily News & Updates is a perfect choice if you want to update more new information. They often appear in many ways and bring timely updates to you. At the same time, you are also the one who will need to adjust the experience to suit yourself.\n\nUsers can find many useful programs and information from a large number of resources of the application. From there, they will be curious about the characteristics of the channels to make a more accurate choice.\n\nWith the diversity of resources, users often have uncomfortable moments about new information. From there, the system also provides some information to ensure your appropriate experience.",
+      "author": "Aryan Raut",
+      "screenshots": [
+        "https://play-lh.googleusercontent.com/BpMAWBJNQ-O1fxWBXXub38iyP4hJJ2-tydfBAsJz2L8Oi-xNU59Ym03kWXkzCuDH-ce0hVECEaJsp0vpCQpW",
+        "https://play-lh.googleusercontent.com/1cMyzmo7ZA5T6uTQXXN-FE8n59F4oQXLe9osrc27KtHxjFGfTqAndm39Hn2l4cR-yaqrgR5exQtoaHwduhfOkg",
+        "https://play-lh.googleusercontent.com/Q7YTbAtV3C9W-bboNghtsczt0pO9Xh3gWjnlUjDzWbS5EtuT8nd6ioIhqVD8Ae_dmalGdlfOYhSdskNImYlb",
+        "https://play-lh.googleusercontent.com/r7XbyMph7-mWJd--kZi-nfD2rdvvh5phkg4z9DKBLlR8x7n2sG_N37I_bCEfG5RqxeFLic21LOubNl8rKnyf",
+        "https://play-lh.googleusercontent.com/wRlXGUmWIZmuZfml7zdk_cxIDZ0Ph6cVqFfHeTK0BwHK8qrdZBDDcQaardQvfjwPRGkQdq0pPMbQ_EhUZ-o",
+        "https://play-lh.googleusercontent.com/rqzmxke14qa6bQmWeImuFRt6pUu_QVgT_EQ64Alea80f28QWBIO2oFj8tXzWijx54ccXuXnpaSBxwinrIn5cPA",
+        "https://play-lh.googleusercontent.com/gIFFOSCtUQ7SFPsh7vN2-WKDx0UZAzJTVNja6Bjcmht9kOjgrdcsmOOnVjn8eeJb3O8FHiTwkVeZttL98VECMg",
+        "https://play-lh.googleusercontent.com/WEBhCHcyr_Z0OChEMBJMpSfZ2LBGw-lU1oEN5vcXNqmt1ZPAgnaQbDp1Eaz8RubQaKAkbqqJYuD60J0N-i93Lw"
+      ],
+      "platform": "Android"
+    },
+    {
       "id": "mobilescanner",
       "name": "MobileScanner",
       "packageName": "com.glority.everlens",
