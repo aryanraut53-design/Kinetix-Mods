@@ -5,8 +5,11 @@ compatibility_date = "2026-12-01"
 [vars]
 GITHUB_REPO = "aryanraut53-design/Kinetix-Mods"
 
-# Optional: uncomment after creating your R2 Event Notification queue in Cloudflare
-# [[queues.consumers]]
-# queue = "kinetix-r2-inbox"
-# max_batch_size = 10
-# max_batch_timeout = 5
+# 100% FREE native R2 bucket binding (no Event Notifications, no Queues, no Paid Plan)
+[[r2_buckets]]
+binding = "INBOX_BUCKET"
+bucket_name = "kinetixmods"
+
+# 100% FREE 1-minute cron check (1,440/day out of 100,000 free/day)
+[triggers]
+crons = ["* * * * *"]

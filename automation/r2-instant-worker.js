@@ -1,86 +1,92 @@
 /**
- * Cloudflare Worker: Instant R2 inbox/ -> GitHub Actions trigger.
+ * Cloudflare Worker (100% FREE tier — NO Queues, NO Event Notifications, NO Paid Plan).
  *
- * Attach this Worker to a Cloudflare Queue receiving R2 Event Notifications
- * for `object-create` events filtered to prefix `inbox/`.
+ * Runs on a free 1-minute cron (`* * * * *`), checks your R2 bucket's `inbox/` folder
+ * via the free native R2 binding, and triggers GitHub Actions (`repository_dispatch`)
+ * ONLY when a `.apk` file is actually waiting.
  *
- * Secrets required (`wrangler secret put`):
- *   GITHUB_TOKEN  — GitHub PAT with `Contents: Read and write` (or classic `repo` scope)
+ * Also exposes a lightweight GET/POST HTTP endpoint for manual testing or status checks.
  *
- * Optional vars in wrangler.toml:
- *   GITHUB_REPO   — e.g. "aryanraut53-design/Kinetix-Mods"
+ * One-time secret required:
+ *   npx wrangler secret put GITHUB_TOKEN
+ *   (GitHub PAT with Contents: Read & Write on aryanraut53-design/Kinetix-Mods)
  */
 export default {
-  // Queue consumer for R2 Event Notifications (recommended for instant publish)
-  async queue(batch, env) {
-    const repo = env.GITHUB_REPO || "aryanraut53-design/Kinetix-Mods";
-    const token = env.GITHUB_TOKEN;
-    if (!token) {
-      console.error("Missing GITHUB_TOKEN secret");
-      return;
-    }
-
-    let shouldTrigger = false;
-    for (const message of batch.messages) {
-      const body = message.body || {};
-      const key = body?.object?.key || body?.key || "";
-      if (!key || (key.startsWith("inbox/") && /\.apk$/i.test(key))) {
-        shouldTrigger = true;
-      }
-      message.ack();
-    }
-
-    if (!shouldTrigger) return;
-    await dispatchWorkflow(repo, token, { source: "r2-queue" });
+  // Free 1-minute cron trigger (1,440 runs/day out of 100,000 free/day)
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(checkInboxAndDispatch(env, "free-cron"));
   },
 
-  // HTTP webhook fallback so any external scraper can POST here directly (without exposing a GitHub PAT in the scraper)
+  // Manual check / webhook endpoint
   async fetch(request, env) {
-    if (request.method !== "POST") {
-      return new Response("Kinetix R2 Instant Trigger is running.", { status: 200 });
-    }
-    const repo = env.GITHUB_REPO || "aryanraut53-design/Kinetix-Mods";
-    const token = env.GITHUB_TOKEN;
-    if (!token) {
-      return new Response(JSON.stringify({ ok: false, error: "Missing GITHUB_TOKEN secret" }), {
-        status: 500,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
-    if (env.WEBHOOK_SECRET) {
-      const auth = request.headers.get("Authorization") || "";
-      if (auth !== `Bearer ${env.WEBHOOK_SECRET}`) {
-        return new Response(JSON.stringify({ ok: false, error: "Unauthorized" }), {
-          status: 401,
-          headers: { "Content-Type": "application/json" },
-        });
+    if (request.method === "POST") {
+      if (env.WEBHOOK_SECRET) {
+        const auth = request.headers.get("Authorization") || "";
+        if (auth !== `Bearer ${env.WEBHOOK_SECRET}`) {
+          return json({ ok: false, error: "Unauthorized" }, 401);
+        }
       }
+      const result = await checkInboxAndDispatch(env, "manual-webhook", /* force = */ true);
+      return json(result, result.ok ? 200 : 502);
     }
-    const res = await dispatchWorkflow(repo, token, { source: "scraper-webhook" });
-    return new Response(JSON.stringify({ ok: res.ok, status: res.status }), {
-      status: res.ok ? 202 : 502,
-      headers: { "Content-Type": "application/json" },
+
+    // GET: read-only status check showing how many APKs are currently waiting in inbox/
+    const listed = await env.INBOX_BUCKET.list({ prefix: "inbox/", limit: 50 });
+    const apks = (listed.objects || []).map((o) => o.key).filter((k) => /\.apk$/i.test(k));
+    return json({
+      ok: true,
+      service: "kinetix-r2-instant-trigger",
+      mode: "free-cron-1min",
+      waitingApks: apks.length,
+      files: apks,
     });
   },
 };
 
-async function dispatchWorkflow(repo, token, clientPayload) {
-  const url = `https://api.github.com/repos/${repo}/dispatches`;
-  const res = await fetch(url, {
+async function checkInboxAndDispatch(env, source, force = false) {
+  const repo = env.GITHUB_REPO || "aryanraut53-design/Kinetix-Mods";
+  const token = env.GITHUB_TOKEN;
+  if (!token) {
+    console.error("Missing GITHUB_TOKEN secret");
+    return { ok: false, error: "Missing GITHUB_TOKEN secret" };
+  }
+
+  let apkKeys = [];
+  if (!force) {
+    const listed = await env.INBOX_BUCKET.list({ prefix: "inbox/", limit: 25 });
+    apkKeys = (listed.objects || []).map((o) => o.key).filter((k) => /\.apk$/i.test(k));
+    if (apkKeys.length === 0) {
+      return { ok: true, triggered: false, reason: "No APKs in inbox/" };
+    }
+  }
+
+  const res = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
       "Content-Type": "application/json",
-      "User-Agent": "Kinetix-R2-Instant-Trigger/1.0",
+      "User-Agent": "Kinetix-R2-Free-Cron-Trigger/1.0",
     },
     body: JSON.stringify({
       event_type: "r2-upload",
-      client_payload: clientPayload,
+      client_payload: { source, count: apkKeys.length },
     }),
   });
+
   if (!res.ok) {
-    console.error("GitHub dispatch failed:", res.status, await res.text());
+    const text = await res.text().catch(() => "");
+    console.error("GitHub dispatch failed:", res.status, text);
+    return { ok: false, triggered: false, status: res.status, error: text };
   }
-  return res;
+
+  console.log(`Dispatched r2-upload (${apkKeys.length} APK(s)) from ${source}`);
+  return { ok: true, triggered: true, status: res.status, files: apkKeys };
+}
+
+function json(body, status = 200) {
+  return new Response(JSON.stringify(body, null, 2), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
 }
